@@ -1,0 +1,25 @@
+flowchart LR
+    stg_orders["stg.orders"]
+    stg_items["stg.order_items"]
+    stg_payments["stg.payments"]
+    stg_products["stg.products"]
+
+    fn["team_1.team_1_refresh_marts(lookback_days)"]
+
+    sales["team_1.team_1_sales_daily"]
+    product["team_1.team_1_product_sales"]
+    dq["team_1.team_1_dq_issues"]
+    log["team_1.team_1_etl_run_log"]
+    summary["team_1.team_1_dq_summary (VIEW)"]
+
+    stg_orders --> fn
+    stg_items --> fn
+    stg_payments --> fn
+    stg_products --> fn
+
+    fn --> sales
+    fn --> product
+    fn --> dq
+    fn --> log
+    log --> summary
+    dq --> summary
