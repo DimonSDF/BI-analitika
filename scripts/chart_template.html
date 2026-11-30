@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module D — витрины управленческой отчётности (team_1)</title>
+<style>
+  :root{--bg:#f4f6fb;--card:#fff;--ink:#16203a;--muted:#69758f;--line:#e3e8f3;--blue:#2563eb;--green:#0f9d58;--red:#d93025;--violet:#7c3aed;--amber:#f59e0b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+  header{background:linear-gradient(120deg,#111a31,#2b3f74);color:#fff;padding:22px 30px}
+  header h1{margin:0;font-size:24px;font-weight:650}
+  header p{margin:6px 0 0;color:#c8d4ee;font-size:13px}
+  .wrap{max-width:1400px;margin:0 auto;padding:22px 26px 44px}
+  .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:13px;margin-bottom:18px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 15px}
+  .kpi .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .kpi .v{font-size:21px;font-weight:700;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi .h{font-size:11px;color:var(--muted);margin-top:2px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:17px 19px;margin-bottom:18px}
+  .card.wide{grid-column:1/-1}
+  .card h2{margin:0 0 4px;font-size:17px}
+  .sub{color:var(--muted);font-size:12px;margin-bottom:12px}
+  .chart{position:relative;height:320px}
+  .chart.tall{height:370px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:6px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-size:11px;text-transform:uppercase;position:sticky;top:0;background:#fff}
+  .heat td{text-align:center;color:#172033;font-variant-numeric:tabular-nums}
+  .heat th:first-child{position:sticky;left:0;z-index:1}
+  .heat td:first-child{position:sticky;left:0;background:#fff;font-weight:600;z-index:1}
+  .scroll{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:9px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#39445c;margin-top:10px}
+  .sw{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+  .note{font-size:12px;color:var(--muted);margin-top:10px;border-left:3px solid var(--violet);padding-left:10px}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:10px}
+  @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Управленческая отчётность Olist — SQL-витрины team_1</h1>
+  <p>Динамика, рейтинги, накопительные итоги, когорты и ABC · PostgreSQL · сгенерировано __GENERATED_AT__</p>
+</header>
+<div class="wrap">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+    <div class="card wide">
+      <h2>1. Месячная динамика выручки и заказов</h2>
+      <div class="sub">Тестовый период 2016 года исключён из графика: в логе 2 заказа в сентябре, пустой ноябрь и 1 заказ в декабре. Сплошная линия — выручка, столбцы — число заказов.</div>
+      <div class="chart tall"><canvas id="monthly"></canvas></div>
+      <div class="note" id="monthlyNote"></div>
+    </div>
+    <div class="card">
+      <h2>2. Квартальная динамика и темп прироста</h2>
+      <div class="sub">Столбцы — выручка квартала, линия — QoQ. Последний квартал неполный (только июль и август) и показан другим цветом.</div>
+      <div class="chart"><canvas id="quarterly"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>3. Топ-10 категорий (без 'unknown')</h2>
+      <div class="sub">Выручка, млн R$ · накопительная доля приведена в отчёте.</div>
+      <div class="chart tall"><canvas id="categories"></canvas></div>
+    </div>
+    <div class="card wide">
+      <h2>4. Когортное удержание по месяцу первой покупки</h2>
+      <div class="sub">Строки — месяц первой покупки, столбцы — месяцев с первой покупки (M0 = 100%). Цвет ячейки — доля клиентов когорты, совершивших покупку в этом месяце. Показаны когорты от 1000 клиентов.</div>
+      <div class="scroll"><table class="heat" id="heat"></table></div>
+      <div class="legend">
+        <span><i class="sw" style="background:#f1f5f9"></i>0%</span>
+        <span><i class="sw" style="background:#dbeafe"></i>до 0,25%</span>
+        <span><i class="sw" style="background:#bfdbfe"></i>0,25–0,5%</span>
+        <span><i class="sw" style="background:#93c5fd"></i>0,5–1%</span>
+        <span><i class="sw" style="background:#60a5fa"></i>&gt;1%</span>
+        <span><i class="sw" style="background:#2563eb"></i>M0</span>
+      </div>
+      <div class="note" id="cohortNote"></div>
+    </div>
+    <div class="card">
+      <h2>5. ABC-классификация товаров</h2>
+      <div class="sub">Граница A — 70% выручки, B — 90%, C — оставшиеся 10%.</div>
+      <div class="chart"><canvas id="abc"></canvas></div>
+      <div class="note" id="abcNote"></div>
+    </div>
+    <div class="card">
+      <h2>6. Топ-10 клиентов по выручке</h2>
+      <div class="sub">Идентификатор customer_unique_id сокращён для читаемости. Полные значения — в `data/top_customers.csv`.</div>
+      <div class="chart"><canvas id="customers"></canvas></div>
+    </div>
+  </div>
+  <footer>Источник: team_1.team_1_bi_order_items · витрины team_1.team_1_mgmt_* · team_1</footer>
+</div>
+<script src="vendor/chart.umd-4.5.1.js"></script>
+<script>
+const DATA = __DATA_JSON__;
+const money = v => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(v);
+const num = v => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(v);
+const pct = v => v===null||v===undefined ? '—' : `${Number(v).toFixed(1).replace('.',',')}%`;
+const short = s => s.length>10 ? s.slice(0,8)+'…'+s.slice(-2) : s;
+Chart.defaults.font.family = '-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif';
+Chart.defaults.color = '#5c6883';
+const grid = {color:'#eef2f8'};
+
+const k = DATA.kpi;
+document.getElementById('kpis').innerHTML = [
+  ['Выручка', money(k.revenue), 'R$ · вся история'],
+  ['Заказов', num(k.orders), 'уникальных заказов'],
+  ['Клиентов', num(k.customers), 'уникальных клиентов'],
+  ['Средний чек', money(k.aov), 'выручка / заказ'],
+  ['Повторные', pct(k.repeat_customer_share_pct), 'доля клиентов с >1 заказом'],
+  ['Топ-категория', k.top_category.replace(/_/g,' '), 'по выручке']
+].map(([l,v,h])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="h">${h}</div></div>`).join('');
+
+const m = DATA.monthly.filter(r=>r.month_start >= '2017-01-01');
+new Chart(document.getElementById('monthly'),{
+  data:{labels:m.map(r=>r.month_start.slice(0,7)),datasets:[
+    {type:'line',label:'Выручка, R$',data:m.map(r=>r.revenue),borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,.10)',fill:true,tension:.32,yAxisID:'y',pointRadius:2,pointHoverRadius:5},
+    {type:'bar',label:'Заказы',data:m.map(r=>r.orders),backgroundColor:'rgba(124,58,237,.24)',yAxisID:'y1',borderRadius:4}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    scales:{y:{grid,position:'left',ticks:{callback:v=>money(v)}},y1:{grid:{drawOnChartArea:false},position:'right'},x:{grid:{display:false}}},
+    plugins:{legend:{position:'top'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+money(c.parsed.y)}}}}
+});
+const lastFull = DATA.monthly.filter(r=>r.yoy_comparable).slice(-1)[0];
+document.getElementById('monthlyNote').textContent =
+  `Последний сопоставимый месяц: ${lastFull.month_start.slice(0,7)} — выручка ${money(lastFull.revenue)} R$, YoY ${pct(lastFull.revenue_yoy_pct)}, заказы ${num(lastFull.orders)} (${pct(lastFull.orders_yoy_pct)}). YoY показан только для полных месяцев.`;
+
+const q = DATA.quarterly;
+new Chart(document.getElementById('quarterly'),{
+  data:{labels:q.map(r=>r.quarter_start.slice(0,4)+' Q'+(Math.floor(Number(r.quarter_start.slice(5,7))/3)+1)),datasets:[
+    {type:'bar',label:'Выручка, R$',data:q.map(r=>r.revenue),backgroundColor:q.map(r=>r.is_full_quarter?'rgba(37,99,235,.75)':'rgba(217,48,37,.65)'),borderRadius:5,yAxisID:'y'},
+    {type:'line',label:'QoQ, %',data:q.map(r=>r.revenue_qoq_pct),borderColor:'#f59e0b',backgroundColor:'#f59e0b',yAxisID:'y1',tension:.25,spanGaps:true,pointRadius:3}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+    scales:{y:{grid,ticks:{callback:v=>money(v)}},y1:{position:'right',grid:{drawOnChartArea:false},ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}},
+    plugins:{legend:{position:'top'}}}
+});
+
+const cats = DATA.categories.slice(0,10);
+new Chart(document.getElementById('categories'),{
+  type:'bar',
+  data:{labels:cats.map(r=>r.category.replace(/_/g,' ')),datasets:[
+    {label:'Выручка, R$',data:cats.map(r=>r.revenue),backgroundColor:'rgba(15,157,88,.78)',borderRadius:5}
+  ]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    scales:{x:{grid,ticks:{callback:v=>(v/1e6).toFixed(1)+' млн'}},y:{grid:{display:false}}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`Выручка: ${money(c.parsed.x)} R$, доля ${pct(cats[c.dataIndex].revenue_share_pct)}`}}}}
+});
+
+const cohorts = DATA.cohorts.filter(r=>r.month_index<=12 && r.cohort_customers>=1000);
+const months = [...new Set(cohorts.map(r=>r.cohort_month))].sort();
+const cells = new Map(cohorts.filter(r=>r.month_index>0).map(r=>[`${r.cohort_month}|${r.month_index}`,r]));
+let html = '<thead><tr><th>Когорта</th><th>Размер</th>'+Array.from({length:12},(_,i)=>`<th>M${i+1}</th>`).join('')+'</tr></thead><tbody>';
+for(const c of months){
+  const size = cohorts.find(r=>r.cohort_month===c && r.month_index===0).cohort_customers;
+  html += `<tr><td>${c.slice(0,7)}</td><td>${num(size)}</td>`;
+  for(let i=1;i<=12;i++){
+    const cell = cells.get(`${c}|${i}`);
+    const v = cell ? cell.retention_pct : null;
+    const bg = v===null?'#f8fafc':v===0?'#f1f5f9':v<0.25?'#dbeafe':v<0.5?'#bfdbfe':v<1?'#93c5fd':'#60a5fa';
+    html += `<td style="background:${bg}">${v===null?'':v.toFixed(2).replace('.',',')}</td>`;
+  }
+  html += '</tr>';
+}
+document.getElementById('heat').innerHTML = html+'</tbody>';
+const avg1 = DATA.cohort_retention[1];
+document.getElementById('cohortNote').textContent =
+  `Среднее удержание на 1-й месяц после покупки: ${pct(avg1)}. Из ${num(k.customers)} клиентов лишь ${pct(k.repeat_customer_share_pct)} вернулись за повторной покупкой — основной резерв роста лежит в удержании, а не в привлечении.`;
+
+const abc = DATA.abc;
+new Chart(document.getElementById('abc'),{
+  type:'doughnut',
+  data:{labels:abc.map(r=>`Класс ${r.abc_class} — ${num(r.products)} товаров`),datasets:[
+    {data:abc.map(r=>r.revenue),backgroundColor:['#2563eb','#0f9d58','#f59e0b'],borderWidth:2,borderColor:'#fff'}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom'},
+    tooltip:{callbacks:{label:c=>`${money(c.parsed)} R$ · ${pct(abc[c.dataIndex].revenue_share_pct)}`}}}}
+});
+document.getElementById('abcNote').textContent =
+  `Класс A: ${num(abc[0].products)} товаров (${pct(100*abc[0].products/abc.reduce((s,r)=>s+r.products,0))} ассортимента) даёт ${pct(abc[0].revenue_share_pct)} выручки.`;
+
+const cust = DATA.customers.slice(0,10);
+new Chart(document.getElementById('customers'),{
+  type:'bar',
+  data:{labels:cust.map(r=>short(r.customer_unique_id)),datasets:[
+    {label:'Выручка, R$',data:cust.map(r=>r.revenue),backgroundColor:'rgba(124,58,237,.75)',borderRadius:5}
+  ]},
+  options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+    scales:{x:{grid,ticks:{callback:v=>money(v)}},y:{grid:{display:false}}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{
+      title:c=>cust[c[0].dataIndex].customer_unique_id,
+      label:c=>`Выручка ${money(c.parsed.x)} R$, заказов ${cust[c.dataIndex].orders}`
+    }}}}
+});
+</script>
+</body>
+</html>
