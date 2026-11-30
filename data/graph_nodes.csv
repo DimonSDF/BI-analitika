@@ -1,0 +1,167 @@
+node_id,layer,node_type,label,community,degree,weighted_degree,betweenness,closeness,pagerank,component_size,risk_score,orders,revenue
+K:alimentos,co_purchase,category,alimentos,2,1,8,0.0,0.393939,0.004792,40,,405,32872.14
+K:alimentos_bebidas,co_purchase,category,alimentos_bebidas,2,2,13,0.0,0.433333,0.005381,40,,201,17937.03
+K:artes,co_purchase,category,artes,1,1,5,0.0,0.438202,0.004396,40,,84,7332.38
+K:audio,co_purchase,category,audio,2,1,9,0.0,0.39,0.004993,40,,274,48378.7
+K:automotivo,co_purchase,category,automotivo,2,14,122,0.011121,0.609375,0.019949,40,,3447,621553.35
+K:bebes,co_purchase,category,bebes,0,11,223,0.052379,0.557143,0.035639,40,,2629,445655.33
+K:bebidas,co_purchase,category,bebidas,2,3,21,0.0,0.46988,0.006373,40,,277,27471.99
+K:beleza_saude,co_purchase,category,beleza_saude,2,18,325,0.084742,0.639344,0.049785,40,,7684,1223244.28
+K:brinquedos,co_purchase,category,brinquedos,0,15,186,0.031899,0.619048,0.03018,40,,3529,508606.98
+K:cama_mesa_banho,co_purchase,category,cama_mesa_banho,1,21,843,0.073709,0.684211,0.113228,40,,8508,1116993.18
+K:casa_conforto,co_purchase,category,casa_conforto,1,2,103,0.0,0.453488,0.015689,40,,356,59831.14
+K:casa_construcao,co_purchase,category,casa_construcao,1,3,49,0.0,0.47561,0.010055,40,,439,87008.3
+K:consoles_games,co_purchase,category,consoles_games,0,3,17,0.0,0.458824,0.005892,40,,907,150787.56
+K:construcao_ferramentas_construcao,co_purchase,category,construcao_ferramentas_construcao,1,4,28,0.0,0.481481,0.007409,40,,684,147185.7
+K:construcao_ferramentas_iluminacao,co_purchase,category,construcao_ferramentas_iluminacao,1,2,32,0.0,0.453488,0.007853,40,,220,43417.03
+K:construcao_ferramentas_jardim,co_purchase,category,construcao_ferramentas_jardim,2,2,17,0.0,0.438202,0.00571,40,,170,27852.73
+K:cool_stuff,co_purchase,category,cool_stuff,0,13,187,0.054168,0.6,0.031096,40,,3250,653403.04
+K:eletronicos,co_purchase,category,eletronicos,2,10,72,0.001169,0.541667,0.012847,40,,2344,190648.68
+K:eletroportateis,co_purchase,category,eletroportateis,1,1,7,0.0,0.414894,0.004649,40,,575,189622.34
+K:esporte_lazer,co_purchase,category,esporte_lazer,2,19,327,0.050709,0.661017,0.047265,40,,6809,1017854.38
+K:fashion_bolsas_e_acessorios,co_purchase,category,fashion_bolsas_e_acessorios,2,11,137,0.002229,0.573529,0.020615,40,,1655,166551.57
+K:fashion_calcados,co_purchase,category,fashion_calcados,0,1,5,0.0,0.361111,0.004429,40,,212,25802.09
+K:ferramentas_jardim,co_purchase,category,ferramentas_jardim,1,15,242,0.021237,0.6,0.036417,40,,3127,514597.09
+K:industria_comercio_e_negocios,co_purchase,category,industria_comercio_e_negocios,1,1,6,0.0,0.438202,0.004525,40,,218,44349.88
+K:informatica_acessorios,co_purchase,category,informatica_acessorios,2,17,337,0.025742,0.629032,0.046582,40,,6035,963936.05
+K:instrumentos_musicais,co_purchase,category,instrumentos_musicais,0,2,11,0.0,0.433333,0.005134,40,,570,191417.56
+K:malas_acessorios,co_purchase,category,malas_acessorios,2,3,24,0.0,0.410526,0.006924,40,,925,157072.34
+K:market_place,co_purchase,category,market_place,1,3,16,0.0,0.4875,0.005733,40,,258,31817.56
+K:moveis_cozinha_area_de_servico_jantar_e_jardim,co_purchase,category,moveis_cozinha_area_de_servico_jantar_e_jardim,1,1,5,0.0,0.438202,0.004396,40,,216,51843.63
+K:moveis_decoracao,co_purchase,category,moveis_decoracao,1,27,734,0.271398,0.764706,0.111576,40,,5767,811240.29
+K:moveis_escritorio,co_purchase,category,moveis_escritorio,1,3,32,0.0,0.47561,0.007592,40,,1162,316120.57
+K:moveis_sala,co_purchase,category,moveis_sala,1,3,30,0.0,0.47561,0.007454,40,,386,79684.87
+K:papelaria,co_purchase,category,papelaria,2,12,122,0.013002,0.573529,0.020483,40,,2107,253949.43
+K:perfumaria,co_purchase,category,perfumaria,2,10,139,0.002522,0.557143,0.021363,40,,2785,400054.67
+K:pet_shop,co_purchase,category,pet_shop,2,7,63,0.00053,0.513158,0.01136,40,,1564,229466.66
+K:relogios_presentes,co_purchase,category,relogios_presentes,2,17,200,0.057349,0.629032,0.032503,40,,5117,1186105.73
+K:tablets_impressao_imagem,co_purchase,category,tablets_impressao_imagem,0,1,5,0.0,0.378641,0.004457,40,,75,8419.19
+K:telefonia,co_purchase,category,telefonia,2,11,113,0.001603,0.541667,0.018211,40,,3776,355742.69
+K:unknown,co_purchase,category,unknown,2,25,1042,0.140867,0.735849,0.141936,40,,6246,978047.42
+K:utilidades_domesticas,co_purchase,category,utilidades_domesticas,1,22,431,0.140061,0.696429,0.06513,40,,5298,710228.98
+P:060cb19345d90064d1015407193c233d,product_cobuy,product,automotivo 060cb1,6,1,7,0.0,0.016129,0.015873,2,,25,4546.7
+P:060f0122cdc8f25db4a0d7359fdae7b0,product_cobuy,product,relogios_prese 060f01,23,1,3,0.0,0.016129,0.015873,2,,14,936.4
+P:0a4093a4af429dc0a9334300e5c13ae5,product_cobuy,product,beleza_saude 0a4093,19,1,4,0.0,0.016129,0.015873,2,,37,1760.23
+P:0aabfb375647d9738ad0f7b4ea3653b1,product_cobuy,product,consoles_games 0aabfb,12,1,5,0.0,0.016129,0.015873,2,,125,5536.25
+P:0bcc3eeca39e1064258aa1e932269894,product_cobuy,product,ferramentas_ja 0bcc3e,7,5,19,0.000793,0.080645,0.014827,6,,94,7715.72
+P:0d85c435fd60b277ffb9e9b0f88f927a,product_cobuy,product,informatica_ac 0d85c4,18,1,10,0.0,0.016129,0.015873,2,,61,6025.04
+P:0fa81e7123fd0ebe03adbbe99d912827,product_cobuy,product,cama_mesa_banh 0fa81e,14,1,4,0.0,0.016129,0.015873,2,,20,2518.35
+P:154e7e31ebfa092203795c972e5804a6,product_cobuy,product,beleza_saude 154e7e,3,2,28,0.001058,0.03629,0.026508,4,,253,9596.03
+P:18486698933fbb64af6c0a255f7dd64c,product_cobuy,product,informatica_ac 184866,13,1,9,0.0,0.016129,0.015873,2,,16,1848.26
+P:2136c70bbe723d338fab53da3c03e6dc,product_cobuy,product,relogios_prese 2136c7,10,2,6,0.000529,0.032258,0.02317,3,,83,3771.13
+P:2b4609f8948be18874494203496bc318,product_cobuy,product,beleza_saude 2b4609,3,1,17,0.0,0.024194,0.016061,4,,239,24698.39
+P:35afc973633aaeb6b877ff57b2793310,product_cobuy,product,casa_conforto 35afc9,5,2,30,0.0,0.03629,0.022675,4,,149,16182.09
+P:368c6c730842d78016ad823897a372db,product_cobuy,product,ferramentas_ja 368c6c,7,4,19,0.0,0.067204,0.014093,6,,275,26433.13
+P:36f60d45225e60c7da4558b070ce4b60,product_cobuy,product,unknown 36f60d,16,2,68,0.000529,0.032258,0.02317,3,,106,12419.53
+P:389d119b48cf3043d311335e499d9c6b,product_cobuy,product,ferramentas_ja 389d11,7,4,28,0.0,0.067204,0.019813,6,,298,28133.42
+P:3f14d740544f37ece8a9e7bc8349797e,product_cobuy,product,informatica_ac 3f14d7,16,1,22,0.0,0.021505,0.00875,3,,74,8688.45
+P:4025ee582ef6b8c478af3b44cf89054b,product_cobuy,product,cama_mesa_banh 4025ee,11,2,6,0.0,0.032258,0.01446,3,,15,597.87
+P:422879e10f46682990de24d770e7f83d,product_cobuy,product,ferramentas_ja 422879,7,5,31,0.000793,0.080645,0.022375,6,,336,33050.35
+P:42a2bd596fda1baef5719cb74f73030c,product_cobuy,product,cama_mesa_banh 42a2bd,9,1,3,0.0,0.016129,0.015873,2,,20,2184.43
+P:4fcb3d9a5f4871e8362dfedbdb02b064,product_cobuy,product,automotivo 4fcb3d,8,1,15,0.0,0.016129,0.015873,2,,84,14139.89
+P:52c80cedd4e90108bf4fa6a206ef6b03,product_cobuy,product,ferramentas_ja 52c80c,4,1,3,0.0,0.021505,0.012225,3,,108,25413.71
+P:53759a2ecddad2bb87a079a1f1519f73,product_cobuy,product,ferramentas_ja 53759a,7,4,25,0.0,0.067204,0.017919,6,,273,25831.71
+P:57f2bc497c1a3ebe41ba7a06d78ed159,product_cobuy,product,relogios_prese 57f2bc,23,1,3,0.0,0.016129,0.015873,2,,30,2109.24
+P:5b8a5a9417210b1b84b67b9a7aefb935,product_cobuy,product,informatica_ac 5b8a5a,17,1,6,0.0,0.016129,0.015873,2,,20,1934.93
+P:5c692818d313aa12864b48ac0c2472c2,product_cobuy,product,relogios_prese 5c6928,10,1,3,0.0,0.021505,0.012225,3,,19,933.21
+P:5d6bea33648f018dbb563f3a2fab09f3,product_cobuy,product,moveis_decorac 5d6bea,22,1,3,0.0,0.016129,0.015873,2,,35,7117.05
+P:5d790355cbeded0cd60e25cbc4c527a2,product_cobuy,product,informatica_ac 5d7903,2,1,4,0.0,0.016129,0.015873,2,,13,1531.58
+P:5fc3e6a4b52b0c414458104ed4037f1c,product_cobuy,product,informatica_ac 5fc3e6,2,1,4,0.0,0.016129,0.015873,2,,18,2191.66
+P:64fb265487de2238627ce43fe8a67efc,product_cobuy,product,cama_mesa_banh 64fb26,24,1,3,0.0,0.016129,0.015873,2,,70,8046.34
+P:6c3effec7c8ddba466d4f03f982c7aa3,product_cobuy,product,consoles_games 6c3eff,12,1,5,0.0,0.016129,0.015873,2,,89,3531.07
+P:7c1bd920dbdf22470b68bde975dd3ccf,product_cobuy,product,beleza_saude 7c1bd9,3,2,14,0.001058,0.03629,0.015685,4,,210,16779.32
+P:810e2944bca9850b934e1570ba372e7d,product_cobuy,product,moveis_decorac 810e29,22,1,3,0.0,0.016129,0.015873,2,,26,3508.86
+P:84f456958365164420cfc80fbe4c7fab,product_cobuy,product,cama_mesa_banh 84f456,24,1,3,0.0,0.016129,0.015873,2,,100,11346.19
+P:87d780fa7d2cf3710aa02dc4ca8db985,product_cobuy,product,unknown 87d780,21,1,3,0.0,0.016129,0.015873,2,,21,2808.4
+P:8a443635fdf9759915c9be5be2e3b862,product_cobuy,product,cama_mesa_banh 8a4436,21,1,3,0.0,0.016129,0.015873,2,,25,3225.7
+P:946344697156947d846d27fe0d503033,product_cobuy,product,cama_mesa_banh 946344,20,1,3,0.0,0.016129,0.015873,2,,15,683.45
+P:98b22c1129886cbd7fcae69d1c93e442,product_cobuy,product,cama_mesa_banh 98b22c,9,1,3,0.0,0.016129,0.015873,2,,19,2062.59
+P:98d61056e0568ba048e5d78038790e77,product_cobuy,product,automotivo 98d610,6,1,7,0.0,0.016129,0.015873,2,,37,7014.63
+P:99a4788cb24856965c36a24e339b6058,product_cobuy,product,cama_mesa_banh 99a478,5,3,36,0.001058,0.048387,0.028147,4,,439,48549.17
+P:9bb8ca338e5588c361e34eae02e8fad6,product_cobuy,product,beleza_saude 9bb8ca,15,2,8,0.000529,0.032258,0.02317,3,,30,2766.5
+P:9fc98e39f04be8e382d8aa5e259f5489,product_cobuy,product,cama_mesa_banh 9fc98e,1,1,3,0.0,0.016129,0.015873,2,,16,1086.59
+P:a50acd33ba7a8da8e9db65094fa990a4,product_cobuy,product,automotivo a50acd,0,1,6,0.0,0.016129,0.015873,2,,77,10874.04
+P:a84d0660dbffebf352aefbf1a6b18d00,product_cobuy,product,relogios_prese a84d06,10,1,3,0.0,0.021505,0.012225,3,,13,574.55
+P:b0961721fd839e9982420e807758a2a6,product_cobuy,product,ferramentas_ja b09617,7,2,6,0.0,0.050403,0.006211,6,,94,9544.29
+P:b0c89945c034268074f5f80b362bda34,product_cobuy,product,cama_mesa_banh b0c899,20,1,3,0.0,0.016129,0.015873,2,,16,1023.95
+P:b1acb7e8152c90c9619897753a75c973,product_cobuy,product,beleza_saude b1acb7,3,1,3,0.0,0.024194,0.005238,4,,41,1983.46
+P:b8a0d73b2a06e7910d9864dccdb0cda2,product_cobuy,product,beleza_saude b8a0d7,15,1,4,0.0,0.021505,0.012225,3,,26,2448.63
+P:c211ff3068fcd2f8898192976d8b3a32,product_cobuy,product,cama_mesa_banh c211ff,11,2,7,0.0,0.032258,0.016579,3,,32,1405.29
+P:c403e106353e1aa40efe783ecb39ed7a,product_cobuy,product,cama_mesa_banh c403e1,1,1,3,0.0,0.016129,0.015873,2,,23,1468.25
+P:c4baedd846ed09b85f78a781b522f126,product_cobuy,product,ferramentas_ja c4baed,4,1,3,0.0,0.021505,0.012225,3,,135,19818.3
+P:d1c427060a0f73f6b889a5c7c61f2ac4,product_cobuy,product,informatica_ac d1c427,4,2,6,0.000529,0.032258,0.02317,3,,308,59541.01
+P:dbb67791e405873b259e4656bf971246,product_cobuy,product,informatica_ac dbb677,13,1,9,0.0,0.016129,0.015873,2,,62,7700.91
+P:dfb97c88e066dc22165f31648efe1312,product_cobuy,product,automotivo dfb97c,0,1,6,0.0,0.016129,0.015873,2,,33,5514.4
+P:e0cf79767c5b016251fe139915c59a26,product_cobuy,product,unknown e0cf79,19,1,4,0.0,0.016129,0.015873,2,,122,5397.2
+P:e53e557d5a159f5aa2c5e995dfdf244b,product_cobuy,product,informatica_ac e53e55,16,1,46,0.0,0.021505,0.015699,3,,151,17813.28
+P:e5ae72c62ebfa708624f5029d609b160,product_cobuy,product,informatica_ac e5ae72,17,1,6,0.0,0.016129,0.015873,2,,32,2770.37
+P:ee57070aa3b24a06fdd0e02efd2d757d,product_cobuy,product,informatica_ac ee5707,18,1,10,0.0,0.016129,0.015873,2,,22,2194.36
+P:eebbed5ed3b134eceb717496c47652ba,product_cobuy,product,cama_mesa_banh eebbed,5,1,3,0.0,0.029032,0.004375,4,,18,2464.5
+P:f2e53dd1670f3c376518263b3f71424d,product_cobuy,product,cama_mesa_banh f2e53d,5,2,9,0.0,0.03629,0.008296,4,,25,4034.89
+P:f40876e0ef3cd5f9132b1f16b04b1346,product_cobuy,product,beleza_saude f40876,15,1,4,0.0,0.021505,0.012225,3,,47,6915.8
+P:f4d705aa95ccca448e5b0deb6e5290ba,product_cobuy,product,cama_mesa_banh f4d705,11,2,7,0.0,0.032258,0.016579,3,,20,782.02
+P:f4f67ccaece962d013a4e1d7dc3a61f7,product_cobuy,product,automotivo f4f67c,8,1,15,0.0,0.016129,0.015873,2,,55,14495.48
+P:fb783e3e545937820b57fe539b2c5a6c,product_cobuy,product,cama_mesa_banh fb783e,14,1,4,0.0,0.016129,0.015873,2,,21,2488.35
+C:alimentos,logistics,category,alimentos,1,1,57,0.0,0.439716,0.003257,63,0.2982,57,74.31
+C:alimentos_bebidas,logistics,category,alimentos_bebidas,1,1,23,0.0,0.439716,0.002734,63,0.2174,23,92.86
+C:audio,logistics,category,audio,1,1,35,0.0,0.439716,0.002919,63,0.3429,35,142.66
+C:automotivo,logistics,category,automotivo,1,12,1127,0.021112,0.521008,0.019414,63,0.4082,1127,2440.92
+C:bebes,logistics,category,bebes,1,8,633,0.005511,0.488189,0.011512,63,0.4297,633,1554.21
+C:bebidas,logistics,category,bebidas,1,1,49,0.0,0.439716,0.003134,63,0.3673,49,62.89
+C:beleza_saude,logistics,category,beleza_saude,0,16,2253,0.098663,0.558559,0.04077,63,0.3924,2253,2944.48
+C:brinquedos,logistics,category,brinquedos,1,8,885,0.005511,0.488189,0.015132,63,0.4169,885,1339.97
+C:cama_mesa_banho,logistics,category,cama_mesa_banho,0,13,2918,0.024012,0.529915,0.045574,63,0.4085,2918,1885.21
+C:casa_conforto,logistics,category,casa_conforto,1,2,81,0.000367,0.446043,0.003585,63,0.4568,81,404.27
+C:casa_construcao,logistics,category,casa_construcao,1,1,61,0.0,0.439716,0.003318,63,0.5082,61,171.99
+C:climatizacao,logistics,category,climatizacao,1,1,29,0.0,0.439716,0.002826,63,0.4483,29,266.58
+C:consoles_games,logistics,category,consoles_games,1,3,160,0.000762,0.452555,0.004725,63,0.425,160,558.82
+C:construcao_ferramentas_construcao,logistics,category,construcao_ferramentas_construcao,1,3,171,0.000762,0.452555,0.004867,63,0.4152,171,709.74
+C:construcao_ferramentas_iluminacao,logistics,category,construcao_ferramentas_iluminacao,1,1,34,0.0,0.439716,0.002903,63,0.2647,34,157.4
+C:cool_stuff,logistics,category,cool_stuff,0,10,904,0.009774,0.504065,0.015492,63,0.375,904,2070.81
+C:eletrodomesticos,logistics,category,eletrodomesticos,1,4,171,0.001363,0.459259,0.004856,63,0.4737,171,438.69
+C:eletrodomesticos_2,logistics,category,eletrodomesticos_2,1,1,28,0.0,0.439716,0.002811,63,0.3571,28,443.9
+C:eletronicos,logistics,category,eletronicos,0,8,648,0.005511,0.488189,0.011605,63,0.4259,648,684.91
+C:eletroportateis,logistics,category,eletroportateis,1,2,108,0.000343,0.446043,0.003987,63,0.4259,108,602.81
+C:esporte_lazer,logistics,category,esporte_lazer,1,15,1912,0.062416,0.548673,0.033284,63,0.4147,1912,2493.2
+C:fashion_bolsas_e_acessorios,logistics,category,fashion_bolsas_e_acessorios,1,6,427,0.003005,0.473282,0.008523,63,0.3396,427,751.82
+C:fashion_calcados,logistics,category,fashion_calcados,1,1,29,0.0,0.439716,0.002826,63,0.3448,29,103.05
+C:ferramentas_jardim,logistics,category,ferramentas_jardim,0,10,938,0.009746,0.504065,0.015928,63,0.4019,938,1696.83
+C:industria_comercio_e_negocios,logistics,category,industria_comercio_e_negocios,1,1,31,0.0,0.439716,0.002857,63,0.3548,31,138.06
+C:informatica_acessorios,logistics,category,informatica_acessorios,0,14,1800,0.034676,0.53913,0.029984,63,0.4928,1800,2591.09
+C:instrumentos_musicais,logistics,category,instrumentos_musicais,1,3,118,0.000762,0.452555,0.004101,63,0.3814,118,1028.54
+C:livros_interesse_geral,logistics,category,livros_interesse_geral,1,1,46,0.0,0.439716,0.003088,63,0.3043,46,103.94
+C:livros_tecnicos,logistics,category,livros_tecnicos,1,1,30,0.0,0.439716,0.002842,63,0.2667,30,76.2
+C:malas_acessorios,logistics,category,malas_acessorios,0,4,207,0.001363,0.459259,0.005351,63,0.2609,207,623.39
+C:market_place,logistics,category,market_place,1,1,29,0.0,0.439716,0.002826,63,0.4828,29,128.49
+C:moveis_cozinha_area_de_servico_jantar_e_jardim,logistics,category,moveis_cozinha_area_de_servico_jantar_e_jardim,1,1,32,0.0,0.439716,0.002873,63,0.4062,32,308.43
+C:moveis_decoracao,logistics,category,moveis_decoracao,0,12,1639,0.013844,0.521008,0.026236,63,0.46,1639,2079.65
+C:moveis_escritorio,logistics,category,moveis_escritorio,1,4,327,0.001363,0.459259,0.007082,63,0.5841,327,1222.66
+C:moveis_sala,logistics,category,moveis_sala,0,2,68,0.000343,0.446043,0.003362,63,0.4559,68,466.21
+C:papelaria,logistics,category,papelaria,1,6,469,0.003005,0.473282,0.009095,63,0.3817,469,730.42
+C:perfumaria,logistics,category,perfumaria,1,9,723,0.008004,0.496,0.012924,63,0.3527,723,1342.11
+C:pet_shop,logistics,category,pet_shop,1,6,398,0.003005,0.473282,0.00813,63,0.3543,398,928.51
+C:relogios_presentes,logistics,category,relogios_presentes,0,13,1682,0.01934,0.529915,0.027406,63,0.393,1682,3216.85
+C:sinalizacao_e_seguranca,logistics,category,sinalizacao_e_seguranca,1,1,21,0.0,0.439716,0.002704,63,0.5238,21,177.65
+C:telefonia,logistics,category,telefonia,0,13,1139,0.01934,0.529915,0.01948,63,0.4495,1139,1405.29
+C:telefonia_fixa,logistics,category,telefonia_fixa,1,1,29,0.0,0.439716,0.002826,63,0.4828,29,146.15
+C:unknown,logistics,category,unknown,2,13,4055,0.046102,0.529915,0.051216,63,0.4903,4055,2166.77
+C:utilidades_domesticas,logistics,category,utilidades_domesticas,1,10,1602,0.009305,0.504065,0.025707,63,0.3814,1602,1644.37
+S:AL,logistics,state,AL,0,1,20,0.0,0.360465,0.002689,63,0.3,20,142.55
+S:BA,logistics,state,BA,0,22,2360,0.035503,0.5,0.036458,63,0.4182,2360,3630.42
+S:CE,logistics,state,CE,0,10,294,0.005325,0.418919,0.006516,63,0.432,294,1919.78
+S:DF,logistics,state,DF,0,11,415,0.00618,0.424658,0.008142,63,0.4313,415,1823.8
+S:ES,logistics,state,ES,0,14,487,0.010699,0.442857,0.009209,63,0.4333,487,2228.79
+S:GO,logistics,state,GO,0,12,415,0.007439,0.430556,0.008181,63,0.4072,415,2214.85
+S:MA,logistics,state,MA,0,2,47,0.000113,0.364706,0.003072,63,0.4681,47,486.86
+S:MG,logistics,state,MG,0,26,3081,0.067222,0.534483,0.048465,63,0.3866,3081,4715.27
+S:MS,logistics,state,MS,1,1,24,0.0,0.356322,0.002736,63,0.4167,24,172.1
+S:MT,logistics,state,MT,1,3,68,0.000242,0.364706,0.003346,63,0.2794,68,581.85
+S:PA,logistics,state,PA,0,5,136,0.001233,0.3875,0.004369,63,0.4559,136,1154.4
+S:PB,logistics,state,PB,0,1,24,0.0,0.360465,0.00275,63,0.4167,24,243.32
+S:PE,logistics,state,PE,0,11,405,0.006209,0.424658,0.008106,63,0.3951,405,2206.85
+S:PR,logistics,state,PR,0,19,1121,0.021621,0.476923,0.018402,63,0.4202,1121,2976.0
+S:RJ,logistics,state,RJ,0,27,3651,0.078591,0.54386,0.057175,63,0.4993,3651,4860.4
+S:RS,logistics,state,RS,0,19,1222,0.021621,0.476923,0.019795,63,0.4206,1222,3253.14
+S:SC,logistics,state,SC,0,16,777,0.013689,0.455882,0.013293,63,0.4311,777,2731.54
+S:SP,logistics,state,SP,1,44,11320,0.543456,0.775,0.204587,63,0.3915,11320,7275.19
+S:unknown,logistics,state,unknown,2,1,2259,0.0,0.348315,0.026635,63,0.5317,2259,0.0
