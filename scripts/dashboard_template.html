@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module B — интерактивный дашборд (team_1)</title>
+<style>
+  :root {
+    --bg:#f4f6fb; --card:#fff; --ink:#172033; --muted:#68738d;
+    --line:#e3e8f2; --blue:#2563eb; --green:#0f9d58; --red:#d93025;
+    --violet:#7c3aed; --orange:#f59e0b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+  header{background:linear-gradient(120deg,#172033,#283b6b);color:#fff;padding:22px 28px}
+  header h1{margin:0;font-size:24px;font-weight:650}
+  header p{margin:6px 0 0;color:#c9d5ee}
+  .wrap{max-width:1440px;margin:0 auto;padding:20px 24px 40px}
+  .filters{display:flex;flex-wrap:wrap;gap:14px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px}
+  .field{display:flex;flex-direction:column;gap:5px;min-width:150px}
+  .field label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  select,input[type=date]{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:#fff;color:var(--ink);font-size:14px}
+  button{height:38px;border:0;border-radius:8px;padding:0 16px;background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+  button.secondary{background:#eef2ff;color:#1d4ed8}
+  .hint{margin-left:auto;color:var(--muted);font-size:12px}
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:18px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .kpi .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .kpi .value{font-size:25px;font-weight:700;margin:6px 0 4px;white-space:nowrap}
+  .delta{font-size:12px;font-weight:650}
+  .up{color:var(--green)} .down{color:var(--red)} .flat{color:var(--muted)}
+  .grid{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px}
+  .card h2{margin:0 0 4px;font-size:16px}
+  .card .sub{color:var(--muted);font-size:12px;margin-bottom:10px}
+  .chart-svg{width:100%;height:auto;display:block}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase}
+  .note{background:#fff;border-left:4px solid var(--blue);padding:12px 16px;border-radius:0 10px 10px 0;color:#39445c;font-size:13px}
+  @media (max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Продажи Olist — интерактивный дашборд</h1>
+  <p>Команда team_1 · данные из team_1.team_1_bi_order_items и витрин модуля A · сгенерировано __GENERATED_AT__</p>
+</header>
+
+<div class="wrap">
+  <div class="filters">
+    <div class="field"><label>Дата с</label><input type="date" id="dateFrom"></div>
+    <div class="field"><label>Дата по</label><input type="date" id="dateTo"></div>
+    <div class="field"><label>Категория</label><select id="category"><option value="__ALL__">Все категории</option></select></div>
+    <div class="field"><label>Регион</label><select id="region"><option value="__ALL__">Все регионы</option></select></div>
+    <button id="apply">Применить</button>
+    <button id="reset" class="secondary">Сброс</button>
+    <div class="hint">Фильтры влияют на все показатели и графики. Сравнение — с предыдущим периодом той же длины.</div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="label">Выручка</div><div class="value" id="kpiRevenue">—</div><div class="delta" id="dRevenue">—</div></div>
+    <div class="kpi"><div class="label">Заказы</div><div class="value" id="kpiOrders">—</div><div class="delta" id="dOrders">—</div></div>
+    <div class="kpi"><div class="label">Средний чек</div><div class="value" id="kpiAov">—</div><div class="delta" id="dAov">—</div></div>
+    <div class="kpi"><div class="label">Уник. клиенты</div><div class="value" id="kpiCustomers">—</div><div class="delta" id="dCustomers">—</div></div>
+    <div class="kpi"><div class="label">Платежи</div><div class="value" id="kpiPayments">—</div><div class="delta" id="dPayments">—</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Динамика выручки</h2>
+      <div class="sub">Текущий период против предыдущего периода той же длины. Зеленая линия — текущий период.</div>
+      <div id="chartRevenue"></div>
+      <div class="legend"><span><i class="dot" style="background:#2563eb"></i>Текущий период</span><span><i class="dot" style="background:#94a3b8"></i>Предыдущий период</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Сравнение периодов</h2>
+      <div class="sub">Абсолютные значения и изменение к предыдущему периоду.</div>
+      <table><thead><tr><th>Метрика</th><th>Сейчас</th><th>Было</th><th>Δ</th></tr></thead><tbody id="cmpBody"></tbody></table>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Топ категорий по выручке</h2>
+      <div class="sub">Столбцы показывают вклад категорий в выручку выбранного периода.</div>
+      <div id="chartCategory"></div>
+    </div>
+    <div class="card">
+      <h2>Структура выручки по категориям</h2>
+      <div class="sub">Доли топ-6 категорий и прочих.</div>
+      <div id="chartMix"></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Топ регионов по выручке</h2>
+      <div class="sub">Разрез по штату (customer_state). Фильтр «Регион» пересчитывает график.</div>
+      <div id="chartRegion"></div>
+    </div>
+    <div class="card">
+      <h2>Заказы по месяцам</h2>
+      <div class="sub">Объём заказов в разрезе месяцев выбранного периода.</div>
+      <div id="chartOrders"></div>
+    </div>
+  </div>
+
+  <div class="card note">
+    <strong>Как читать:</strong> KPI «Выручка» = сумма <code>price + freight_value</code> по валидным позициям заказов. «Средний чек» = выручка / уникальные заказы.
+    «Платежи» собираются только из положительных <code>payment_value</code>. Расхождение между платежами и выручкой фиксируется в модуле A как <code>payment_gap</code>.
+  </div>
+</div>
+
+<script>
+const DS = __DATA_JSON__;
+const ALL = '__ALL__';
+const C = {date:0, category:1, state:2, order:3, customer:4, revenue:5, payment:6};
+const NS = 'http://www.w3.org/2000/svg';
+
+const $ = id => document.getElementById(id);
+const parseDate = s => { const [y,m,d] = s.split('-').map(Number); return Date.UTC(y, m-1, d); };
+const toISO = ms => new Date(ms).toISOString().slice(0,10);
+const shiftDays = (s, n) => toISO(parseDate(s) + n * 86400000);
+const periodLen = (a,b) => Math.round((parseDate(b)-parseDate(a))/86400000) + 1;
+const prevRange = (a,b) => { const len = periodLen(a,b); return [shiftDays(a,-len), shiftDays(a,-1)]; };
+
+const fmtInt = v => new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(v);
+const fmtMoney = v => fmtInt(Math.round(v));
+const shortMoney = v => Math.abs(v) >= 1e6 ? (v/1e6).toFixed(1)+'M' : Math.abs(v) >= 1e3 ? (v/1e3).toFixed(0)+'K' : v.toFixed(0);
+const pct = (cur, prev) => prev === 0 ? null : (cur-prev)/prev*100;
+
+function el(tag, attrs={}, text='') {
+  const n = document.createElementNS(NS, tag);
+  for (const [k,v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text !== '') n.textContent = text;
+  return n;
+}
+function frame(host, w=620, h=280) {
+  host.innerHTML = '';
+  const svg = el('svg', {viewBox:`0 0 ${w} ${h}`, class:'chart-svg'});
+  host.appendChild(svg);
+  return {svg, w, h};
+}
+function empty(host, msg='Нет данных') { host.innerHTML = `<div class="sub">${msg}</div>`; }
+
+function filterRows(from, to, cat, st) {
+  return DS.rows.filter(r => r[C.date] >= from && r[C.date] <= to &&
+    (cat === ALL || r[C.category] === cat) && (st === ALL || r[C.state] === st));
+}
+function kpi(rows) {
+  let revenue=0, payment=0;
+  const orders=new Set(), customers=new Set();
+  for (const r of rows) {
+    revenue += r[C.revenue]; payment += r[C.payment];
+    orders.add(r[C.order]); customers.add(r[C.customer]);
+  }
+  return {revenue, payment, orders:orders.size, customers:customers.size, aov:orders.size ? revenue/orders.size : 0};
+}
+function setDelta(id, cur, prev, money=false) {
+  const d = pct(cur, prev);
+  const node = $(id);
+  if (d === null) { node.textContent='—'; node.className='delta flat'; return; }
+  const sign = d > 0.05 ? '▲ ' : d < -0.05 ? '▼ ' : '■ ';
+  node.textContent = `${sign}${Math.abs(d).toFixed(1)}% к прошлому периоду`;
+  node.className = 'delta ' + (d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'flat');
+}
+function renderKpis(cur, prev) {
+  $('kpiRevenue').textContent = fmtMoney(cur.revenue);
+  $('kpiOrders').textContent = fmtInt(cur.orders);
+  $('kpiAov').textContent = fmtMoney(cur.aov);
+  $('kpiCustomers').textContent = fmtInt(cur.customers);
+  $('kpiPayments').textContent = fmtMoney(cur.payment);
+  setDelta('dRevenue', cur.revenue, prev.revenue);
+  setDelta('dOrders', cur.orders, prev.orders);
+  setDelta('dAov', cur.aov, prev.aov);
+  setDelta('dCustomers', cur.customers, prev.customers);
+  setDelta('dPayments', cur.payment, prev.payment);
+}
+function renderComparison(cur, prev) {
+  const items = [
+    ['Выручка', cur.revenue, prev.revenue, fmtMoney],
+    ['Заказы', cur.orders, prev.orders, fmtInt],
+    ['Средний чек', cur.aov, prev.aov, fmtMoney],
+    ['Уник. клиенты', cur.customers, prev.customers, fmtInt],
+    ['Платежи', cur.payment, prev.payment, fmtMoney]
+  ];
+  $('cmpBody').innerHTML = items.map(([name,c,p,f]) => {
+    const d = pct(c,p);
+    const cls = d === null ? 'flat' : d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'flat';
+    const txt = d === null ? '—' : `${d>0?'+':''}${d.toFixed(1)}%`;
+    return `<tr><td>${name}</td><td>${f(c)}</td><td>${f(p)}</td><td class="${cls}">${txt}</td></tr>`;
+  }).join('');
+}
+function by(rows, idx, valueIdx=C.revenue) {
+  const m = new Map();
+  for (const r of rows) {
+    const k = r[idx] || 'unknown';
+    m.set(k, (m.get(k) || 0) + r[valueIdx]);
+  }
+  return [...m].map(([label,value]) => ({label,value})).sort((a,b)=>b.value-a.value);
+}
+function daily(rows, valueIdx=C.revenue) {
+  const m = new Map();
+  for (const r of rows) m.set(r[C.date], (m.get(r[C.date])||0)+r[valueIdx]);
+  return [...m].sort((a,b)=>a[0].localeCompare(b[0])).map(([date,value])=>({date,value}));
+}
+function lineChart(host, current, previous) {
+  if (!current.length) return empty(host);
+  const {svg,w,h} = frame(host, 680, 280);
+  const pad={l:60,r:16,t:12,b:34};
+  const iw=w-pad.l-pad.r, ih=h-pad.t-pad.b;
+  const series=[{data:previous,color:'#94a3b8'},{data:current,color:'#2563eb'}];
+  const max=Math.max(1,...series.flatMap(s=>s.data.map(p=>p.value)));
+  for (let i=0;i<=4;i++) {
+    const y=pad.t+ih*i/4;
+    svg.appendChild(el('line',{x1:pad.l,y1:y,x2:w-pad.r,y2:y,stroke:'#e8edf6'}));
+    svg.appendChild(el('text',{x:pad.l-8,y:y+4,'text-anchor':'end',fill:'#68738d','font-size':11},shortMoney(max*(1-i/4))));
+  }
+  series.forEach((s,si)=>{
+    if (!s.data.length) return;
+    const pts=s.data.map((p,i)=>[pad.l+iw*i/Math.max(1,s.data.length-1), pad.t+ih*(1-p.value/max)]);
+    const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+    svg.appendChild(el('path',{d,fill:'none',stroke:s.color,'stroke-width':si?2.5:1.6,'stroke-dasharray':si?'':'5 4'}));
+    if (si) pts.forEach((p,i)=>{ if(i%Math.max(1,Math.ceil(pts.length/10))===0) svg.appendChild(el('circle',{cx:p[0],cy:p[1],r:2.5,fill:s.color})); });
+  });
+  const step=Math.max(1,Math.ceil(current.length/6));
+  current.forEach((p,i)=>{ if(i%step===0) svg.appendChild(el('text',{x:pad.l+iw*i/Math.max(1,current.length-1),y:h-10,'text-anchor':'middle',fill:'#68738d','font-size':10},p.date.slice(5))); });
+}
+function barChart(host, data, limit=10, color='#2563eb', valueFmt=fmtMoney) {
+  const items=data.slice(0,limit);
+  if (!items.length) return empty(host);
+  const {svg,w,h}=frame(host, 620, Math.max(180, items.length*28+30));
+  const labelW=150, valueW=90, iw=w-labelW-valueW-20;
+  const max=Math.max(1,...items.map(d=>d.value));
+  items.forEach((d,i)=>{
+    const y=16+i*28, bw=iw*d.value/max;
+    svg.appendChild(el('text',{x:labelW-8,y:y+14,'text-anchor':'end',fill:'#39445c','font-size':11},d.label.length>20?d.label.slice(0,19)+'…':d.label));
+    svg.appendChild(el('rect',{x:labelW,y:y+3,width:bw,height:17,rx:4,fill:color,opacity:.88}));
+    const t=el('title',{},`${d.label}: ${valueFmt(d.value)}`); svg.lastChild.appendChild(t);
+    svg.appendChild(el('text',{x:labelW+bw+8,y:y+16,fill:'#68738d','font-size':11},valueFmt(d.value)));
+  });
+}
+function donut(host, data) {
+  const top=data.slice(0,6);
+  const other=data.slice(6).reduce((s,d)=>s+d.value,0);
+  const items=other>0?[...top,{label:'Прочие',value:other}]:top;
+  if (!items.length) return empty(host);
+  const total=items.reduce((s,d)=>s+d.value,0);
+  const {svg,w,h}=frame(host, 420, 260);
+  const cx=145, cy=130, r=82, ir=46;
+  let a=-Math.PI/2;
+  const colors=['#2563eb','#7c3aed','#0f9d58','#f59e0b','#d93025','#06b6d4','#94a3b8'];
+  items.forEach((d,i)=>{
+    const ang=d.value/total*Math.PI*2, b=a+ang;
+    const p=(radius,ang)=>[cx+radius*Math.cos(ang),cy+radius*Math.sin(ang)];
+    const [x1,y1]=p(r,a),[x2,y2]=p(r,b),[x3,y3]=p(ir,b),[x4,y4]=p(ir,a);
+    const path=`M ${x1} ${y1} A ${r} ${r} 0 ${ang>Math.PI?1:0} 1 ${x2} ${y2} L ${x3} ${y3} A ${ir} ${ir} 0 ${ang>Math.PI?1:0} 0 ${x4} ${y4} Z`;
+    const g=el('path',{d:path,fill:colors[i%colors.length],stroke:'#fff','stroke-width':2});
+    g.appendChild(el('title',{},`${d.label}: ${(d.value/total*100).toFixed(1)}%`));
+    svg.appendChild(g);
+    a=b;
+  });
+  svg.appendChild(el('text',{x:cx,y:cy-2,'text-anchor':'middle',fill:'#172033','font-size':15,'font-weight':700},fmtInt(total)));
+  svg.appendChild(el('text',{x:cx,y:cy+16,'text-anchor':'middle',fill:'#68738d','font-size':11},'выручка'));
+  items.forEach((d,i)=>{
+    const y=45+i*27;
+    svg.appendChild(el('rect',{x:270,y:y-10,width:10,height:10,rx:2,fill:colors[i%colors.length]}));
+    svg.appendChild(el('text',{x:288,y:y,fill:'#39445c','font-size':11},d.label.length>17?d.label.slice(0,16)+'…':d.label));
+    svg.appendChild(el('text',{x:288,y:y+13,fill:'#68738d','font-size':10},`${(d.value/total*100).toFixed(1)}%`));
+  });
+}
+
+function render() {
+  const from=$('dateFrom').value, to=$('dateTo').value;
+  const cat=$('category').value, st=$('region').value;
+  const [pf,pt]=prevRange(from,to);
+  const curRows=filterRows(from,to,cat,st);
+  const prevRows=filterRows(pf,pt,cat,st);
+  renderKpis(kpi(curRows), kpi(prevRows));
+  renderComparison(kpi(curRows), kpi(prevRows));
+  lineChart($('chartRevenue'), daily(curRows), daily(prevRows));
+  barChart($('chartCategory'), by(curRows,C.category));
+  barChart($('chartRegion'), by(curRows,C.state), 10, '#7c3aed');
+  const monthRows=curRows.map(r=>[r[C.date].slice(0,7),r[C.order],r[C.revenue]]);
+  const mo=new Map();
+  monthRows.forEach(([m,o])=>mo.set(m,(mo.get(m)||0)+o));
+  // distinct orders per month
+  const moOrders=new Map();
+  curRows.forEach(r=>{ const m=r[C.date].slice(0,7); if(!moOrders.has(m)) moOrders.set(m,new Set()); moOrders.get(m).add(r[C.order]); });
+  barChart($('chartOrders'), [...moOrders].map(([label,s])=>({label,value:s.size})).sort((a,b)=>a.label.localeCompare(b.label)), 12, '#0f9d58', v=>fmtInt(v));
+  donut($('chartMix'), by(curRows,C.category));
+}
+
+function initFilters() {
+  const dates=DS.rows.map(r=>r[C.date]).sort();
+  const min=dates[0], max=dates[dates.length-1];
+  $('dateFrom').min=min; $('dateFrom').max=max; $('dateTo').min=min; $('dateTo').max=max;
+  $('dateFrom').value=__DEFAULT_FROM__; $('dateTo').value=max;
+  const cats=[...new Set(DS.rows.map(r=>r[C.category]))].sort();
+  const regs=[...new Set(DS.rows.map(r=>r[C.state]))].sort();
+  cats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;$('category').appendChild(o);});
+  regs.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;$('region').appendChild(o);});
+  $('apply').addEventListener('click', render);
+  $('reset').addEventListener('click', ()=>{ $('dateFrom').value=__DEFAULT_FROM__; $('dateTo').value=max; $('category').value=ALL; $('region').value=ALL; render(); });
+  render();
+}
+initFilters();
+</script>
+</body>
+</html>
