@@ -10,7 +10,6 @@ import io
 import json
 import os
 import subprocess
-from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -118,7 +117,6 @@ def main():
     print("2/3 render charts page")
     html = TEMPLATE.read_text(encoding="utf-8")
     html = html.replace("__DATA_JSON__", json.dumps(payload, ensure_ascii=False, separators=(",", ":")))
-    html = html.replace("__GENERATED_AT__", datetime.now().strftime("%Y-%m-%d %H:%M"))
     OUTPUT.write_text(html, encoding="utf-8")
 
     print("3/3 done")
