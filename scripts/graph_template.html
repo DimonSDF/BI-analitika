@@ -26,7 +26,7 @@
   .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:12px 0 6px}
   .controls label{font-size:12px;color:var(--muted);font-weight:600}
   select,input[type=range]{accent-color:var(--blue)}
-  select{height:34px;max-width:250px;border:1px solid var(--line);border-radius:7px;padding:0 8px;font-size:13px;background:#fff;color:var(--ink)}
+  select{height:34px;max-width:260px;border:1px solid var(--line);border-radius:7px;padding:0 8px;font-size:13px;background:#fff;color:var(--ink)}
   input[type=range]{width:190px}
   .btn{height:30px;min-width:30px;border:1px solid var(--line);background:#fff;border-radius:7px;cursor:pointer;font-weight:600;color:var(--muted)}
   #graph{width:100%;height:660px;display:block;border-radius:10px;background:linear-gradient(180deg,#fbfcff,#f3f6fc)}
@@ -47,7 +47,7 @@
 <body>
 <header>
   <h1>Сетевой анализ Olist — кросс-селл и логистические риски</h1>
-  <p>Команда team_1 · таблицы team_1.team_1_graph_* · networkx + детерминированная укладка · __GENERATED_AT__</p>
+  <p>Команда team_1 · таблицы team_1.team_1_graph_* · Cytoscape.js + ELK (офлайн) · __GENERATED_AT__</p>
 </header>
 <div class="wrap">
   <div class="tabs">
@@ -69,9 +69,9 @@
         <input id="minPct" type="range" min="0" max="100" value="0">
         <button class="btn" id="zoomIn" title="Приблизить">+</button>
         <button class="btn" id="zoomOut" title="Отдалить">−</button>
-        <button class="btn" id="zoomReset" title="Сбросить масштаб">↺</button>
+        <button class="btn" id="zoomReset" title="Показать весь граф">↺</button>
       </div>
-      <svg id="graph" viewBox="-150 -150 300 300"></svg>
+      <div id="graph"></div>
     </div>
     <div>
       <div class="card">
@@ -91,19 +91,23 @@
     <table><thead><tr><th>Тип</th><th>Объект</th><th>Приоритет</th><th>Обоснование</th><th>Действие</th></tr></thead><tbody id="recBody"></tbody></table>
   </div>
 
-  <div class="card note"><strong>Метрики:</strong> степень, взвешенная степень, центральность по посредничеству (betweenness), близость (closeness), PageRank и сообщества Louvain посчитаны в networkx. Размер узла — частота совместных покупок (сумма поддержек ребер), толщина ребра — частота пары. Механика графа описана в <code>report/module_g_report.md</code>.</div>
+  <div class="card note"><strong>Метрики:</strong> степень, взвешенная степень, центральность по посредничеству (betweenness), близость (closeness), PageRank и сообщества Louvain посчитаны в networkx. Размер узла — частота совместных покупок (сумма поддержек ребер), толщина ребра — частота пары. Укладка: Cytoscape.js (концентрическая по частоте) и ELK (двухслойная для логистики).</div>
 </div>
 <div class="tooltip" id="tooltip"></div>
 
+<script src="vendor/js/cytoscape-3.33.4.min.js"></script>
+<script src="vendor/js/elk-0.11.1.bundled.js"></script>
+<script src="vendor/js/cytoscape-elk-2.3.0.js"></script>
 <script>
 const DATA = __DATA_JSON__;
-const NS = 'http://www.w3.org/2000/svg';
 const COLORS = ['#2563eb','#7c3aed','#0f9d58','#f59e0b','#d93025','#06b6d4','#ec4899','#64748b','#84cc16','#f97316'];
 const $ = id => document.getElementById(id);
+cytoscape.use(cytoscapeElk);
+
 const CONF = {
   cross: {
     title: 'Граф совместных покупок: категории',
-    sub: 'Узлы сгруппированы по сообществам Louvain; внутри сообщества — по частоте. Выберите категорию в списке, чтобы увидеть её ближайшее окружение.',
+    sub: 'Концентрические кольца: чаще покупаемые категории ближе к центру. Выберите категорию в списке или кликните по узлу, чтобы увидеть её окружение.',
     method: mt => `Ребро — категории, купленные в одном заказе или одним клиентом. Фильтр задаёт минимальную частоту пары в процентах от самой частой пары сети (всего ${fmt(mt[2])} связей).`,
     pctLabel: 'Мин. частота пары', defaultPct: 8,
     recTitle: 'Кросс-селл на уровне категорий',
@@ -111,7 +115,7 @@ const CONF = {
   },
   product: {
     title: 'Граф совместных покупок: товары',
-    sub: '1000 самых популярных товаров, сгруппированных по сообществам. Выберите товар в списке, чтобы построить его локальную сеть.',
+    sub: '1000 самых популярных товаров; размер узла — частота покупок. Сеть разрежена, поэтому фильтр по умолчанию выключен.',
     method: mt => `Ребро — два товара, купленные одним клиентом (поддержка от 3). Фильтр — минимальная частота пары в процентах от самой частой пары (всего ${fmt(mt[2])} связей).`,
     pctLabel: 'Мин. частота пары', defaultPct: 0,
     recTitle: 'Кросс-селл: конкретные пары товаров',
@@ -119,19 +123,21 @@ const CONF = {
   },
   log: {
     title: 'Граф логистических рисков: штат → категория',
-    sub: 'Штаты слева, категории справа. Выберите штат или категорию, чтобы увидеть только связанные с ним пары.',
+    sub: 'Укладка ELK слева направо: штаты слева, категории справа. Выберите узел, чтобы оставить только его связи.',
     method: mt => `Ребро — пара «штат — категория» с не менее 20 отзывами. Фильтр задаёт минимальную долю негативных отзывов в паре (всего ${fmt(mt[2])} связей).`,
     pctLabel: 'Мин. негатив пары', defaultPct: 45,
     recTitle: 'Логистика: точки риска',
     recSub: 'Пары штат/категория с негативом от 45% при не менее 50 отзывах.'
   }
 };
-let layer = 'cross', view = {x:-150,y:-150,w:300,h:300}, fitNext = true;
+let layer = 'cross', cy = null;
 
-function el(tag, attrs, text){const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs||{}))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n;}
 function fmt(v){return new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(v);}
-function nodeRadius(n){return Math.min(13, 2.6 + Math.sqrt(n.weight)*0.32);}
 function shortLabel(s){return s.length>18 ? s.slice(0,17)+'…' : s;}
+function nodeSize(n){return Math.min(36, 8 + Math.sqrt(n.weight)*1.8);}
+function edgeWidth(pct){return 1 + 5*Math.sqrt(Math.min(100,Math.max(0,pct))/100);}
+function nodeColor(n){return COLORS[n.community%COLORS.length];}
+function nodeBorder(n){return layer==='log' ? (n.type==='state'?'#0f9d58':'#7c3aed') : '#ffffff';}
 
 function setLayer(name){
   layer = name;
@@ -154,8 +160,9 @@ function setLayer(name){
   $('nodeSelect').innerHTML = `<option value="">Весь граф</option>${options}`;
   $('recTitle').textContent = c.recTitle;
   $('recSub').textContent = c.recSub;
-  fitNext = true;
-  renderLegend(); renderRecs(); render();
+  renderLegend(); renderRecs();
+  if(cy){cy.destroy();cy=null;}
+  render();
 }
 
 function renderLegend(){
@@ -164,8 +171,8 @@ function renderLegend(){
   let html = comms.slice(0,8).map(c=>`<div class="legend-row"><i class="dot" style="background:${COLORS[c%COLORS.length]}"></i>Сообщество ${c+1}</div>`).join('');
   html += '<div class="legend-row"><i class="dot" style="background:#fff;border:2px solid #0f9d58;width:14px;height:14px"></i>Штат (только сеть рисков)</div>';
   html += '<div class="legend-row"><i class="dot" style="background:#fff;border:2px solid #7c3aed;width:14px;height:14px"></i>Категория (только сеть рисков)</div>';
-  const sizeText = layer === 'log' ? 'сумма отзывов' : 'частота совместных покупок';
-  const edgeText = layer === 'log' ? 'выше доля негатива' : 'чаще покупают вместе';
+  const sizeText = layer==='log' ? 'сумма отзывов' : 'частота совместных покупок';
+  const edgeText = layer==='log' ? 'выше доля негатива' : 'чаще покупают вместе';
   html += `<div class="legend-row"><span style="display:inline-block;width:22px;text-align:center"><i class="dot" style="background:#94a3b8;width:5px;height:5px"></i> <i class="dot" style="background:#94a3b8;width:14px;height:14px"></i></span>Размер узла — ${sizeText}</div>`;
   html += `<div class="legend-row"><i class="line" style="background:#93a4c4"></i>Чем толще ребро, тем ${edgeText}</div>`;
   if(layer==='log') html += '<div class="legend-row"><i class="line" style="background:#d93025"></i>Негатив ≥ 45%</div>';
@@ -177,86 +184,107 @@ function renderRecs(){
   $('recBody').innerHTML = rows.slice(0,10).map(r=>`<tr><td><span class="tag ${r.type==='logistics_risk'?'risk':''}">${r.type==='cross_sell'?'бандл':'риск'}</span></td><td>${r.s} → ${r.o}</td><td>${Number(r.score).toFixed(2)}</td><td>${r.e}</td><td>${r.a}</td></tr>`).join('') || '<tr><td colspan="5">Нет данных</td></tr>';
 }
 
-function render(){
-  const d = DATA[layer], svg = $('graph');
-  svg.innerHTML = '';
-  $('pctVal').textContent = $('minPct').value + '%';
-  const minPct = +$('minPct').value;
+function makeElements(){
+  const d = DATA[layer], selected = $('nodeSelect').value, minPct = +$('minPct').value;
+  const active = d.edges.filter(e=>e.pct>=minPct);
+  const links = selected ? active.filter(e=>e.s===selected||e.t===selected) : active;
+  const ids = new Set(links.flatMap(e=>[e.s,e.t]));
+  if(selected) ids.add(selected);
+  const nodes = d.nodes.filter(n=>ids.has(n.id));
+  const labels = new Set(nodes.slice().sort((a,b)=>b.weight-a.weight).slice(0,selected?nodes.length:12).map(n=>n.id));
   const byId = new Map(d.nodes.map(n=>[n.id,n]));
-  const activeEdges = d.edges.filter(e=>e.pct>=minPct);
-  const selected = $('nodeSelect').value;
-  const pos = new Map();
 
-  if(selected){
-    const center = byId.get(selected);
-    const links = activeEdges.filter(e=>e.s===selected||e.t===selected);
-    const neighbors = links.map(e=>({id:e.s===selected?e.t:e.s, pct:e.pct}))
-      .sort((a,b)=>b.pct-a.pct);
-    pos.set(selected,{x:0,y:0});
-    neighbors.forEach((nb,i)=>{
-      const ring = Math.floor(i/10), inRing = i%10, count = Math.min(10, neighbors.length-ring*10);
-      const radius = 48 + ring*34;
-      const ang = 2*Math.PI*inRing/count + ring*0.25 - Math.PI/2;
-      pos.set(nb.id,{x:radius*Math.cos(ang),y:radius*Math.sin(ang)});
-    });
+  const els = nodes.map(n=>({
+    group:'nodes',
+    data:{
+      id:n.id, label:shortLabel(n.label), displayLabel:labels.has(n.id)?shortLabel(n.label):'',
+      size:nodeSize(n), color:nodeColor(n), border:nodeBorder(n),
+      level: n.id===selected ? 1e6 : Math.sqrt(n.weight),
+      tip:`<b>${n.label}</b><br>Частота: ${fmt(n.weight)}<br>Степень: ${n.degree}<br>Посредничество: ${n.between}<br>${layer==='log'?`Негатив: ${(n.risk*100).toFixed(1)}%`:`PageRank: ${n.page}`}`
+    },
+    classes: labels.has(n.id)?'hub':''
+  }));
+  links.forEach((e,i)=>{
+    const a=byId.get(e.s), b=byId.get(e.t);
+    els.push({group:'edges',data:{
+      id:'e'+i, source:e.s, target:e.t, width:edgeWidth(e.pct),
+      color: layer==='log' ? (e.pct>=45?'#d93025':'#b9c5d9') : '#9aaac6',
+      opacity: layer==='log'?0.85:0.65,
+      tip: layer==='log'
+        ? `${a.label} → ${b.label}<br>Отзывов: ${fmt(e.w)}<br>Негатив: ${e.pct}%`
+        : `${a.label} ↔ ${b.label}<br>Поддержка: ${fmt(e.w)}<br>Доля от максимума: ${e.pct}%<br>Lift: ${e.lift}`
+    }});
+  });
+  return els;
+}
+
+function styleSheet(){
+  return [
+    {selector:'node',style:{
+      'width':'data(size)','height':'data(size)',
+      'background-color':'data(color)','border-color':'data(border)',
+      'border-width':layer==='log'?3:1.5,
+      'label':'data(displayLabel)','color':'#28324a','font-size':10,
+      'text-valign':'bottom','text-margin-y':5,
+      'text-background-color':'#ffffff','text-background-opacity':0.8,'text-background-padding':'2px',
+      'overlay-opacity':0
+    }},
+    {selector:'node.hub',style:{'font-weight':700}},
+    {selector:'node:selected',style:{'border-width':5,'border-color':'#111a31'}},
+    {selector:'edge',style:{
+      'width':'data(width)','line-color':'data(color)','opacity':'data(opacity)',
+      'curve-style':'straight','overlay-opacity':0
+    }},
+    {selector:'edge:selected',style:{'line-color':'#111a31','opacity':1}}
+  ];
+}
+
+function layoutOptions(){
+  if(layer==='log'){
+    return {
+      name:'elk', fit:true, padding:35, animate:false, nodeDimensionsIncludeLabels:true,
+      elk:{algorithm:'layered','elk.direction':'RIGHT','elk.spacing.nodeNode':26,'elk.layered.spacing.nodeNodeBetweenLayers':70}
+    };
+  }
+  return {
+    name:'concentric', fit:true, padding:40, animate:false,
+    minNodeSpacing:30, concentric:n=>n.data('level'), levelWidth:()=>50
+  };
+}
+
+function bindEvents(){
+  cy.on('mouseover','node',evt=>{
+    const t=$('tooltip');
+    t.innerHTML=evt.target.data('tip');
+    t.style.display='block';t.style.left=(evt.originalEvent.clientX+14)+'px';t.style.top=(evt.originalEvent.clientY+14)+'px';
+  });
+  cy.on('mousemove','node',evt=>{
+    const t=$('tooltip');t.style.left=(evt.originalEvent.clientX+14)+'px';t.style.top=(evt.originalEvent.clientY+14)+'px';
+  });
+  cy.on('mouseout','node',()=>$('tooltip').style.display='none');
+  cy.on('tap','node',evt=>{$('nodeSelect').value=evt.target.id();render();});
+  cy.on('tap',evt=>{if(evt.target===cy){$('nodeSelect').value='';render();}});
+}
+
+function render(){
+  const els = makeElements();
+  $('pctVal').textContent = $('minPct').value + '%';
+  $('tooltip').style.display='none';
+  if(!cy){
+    cy = cytoscape({container:$('graph'),elements:els,style:styleSheet(),layout:{name:'preset'},minZoom:0.2,maxZoom:2.2,wheelSensitivity:0.2});
+    bindEvents();
   } else {
-    d.nodes.forEach(n=>pos.set(n.id,{x:n.x,y:n.y}));
+    cy.elements().remove();
+    cy.add(els);
   }
-
-  if(fitNext){
-    if(selected && pos.size){
-      const xs = [...pos.values()].map(p=>p.x), ys = [...pos.values()].map(p=>p.y);
-      const pad = 26;
-      const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
-      view = {x:x0, y:y0, w:Math.max(...xs)-x0+pad, h:Math.max(...ys)-y0+pad};
-    } else {
-      view = {x:-150,y:-150,w:300,h:300};
-    }
-    fitNext = false;
-  }
-  svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);
-
-  const visible = new Set(selected ? pos.keys() : []);
-  if(!selected){
-    activeEdges.forEach(e=>{visible.add(e.s);visible.add(e.t);});
-  }
-  const maxPct = Math.max(1,...activeEdges.map(e=>e.pct));
-  const g = el('g');
-  activeEdges.forEach(e=>{
-    if(selected && e.s!==selected && e.t!==selected) return;
-    if(!visible.has(e.s)||!visible.has(e.t)) return;
-    const a = pos.get(e.s), b = pos.get(e.t);
-    const width = 0.6 + 3.6*Math.sqrt(e.pct/maxPct);
-    const color = layer==='log' ? (e.pct>=45?'#d93025':'#b9c5d9') : '#9aaac6';
-    const opacity = selected && e.s!==selected && e.t!==selected ? 0.35 : (layer==='log'?0.78:0.6);
-    g.appendChild(el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:color,'stroke-width':width,opacity}));
-  });
-  const ranked = d.nodes.filter(n=>visible.has(n.id)).sort((a,b)=>b.weight-a.weight);
-  const labels = selected ? new Set(visible) : new Set(ranked.slice(0,12).map(n=>n.id));
-  ranked.forEach(n=>{
-    const p = pos.get(n.id), r = nodeRadius(n);
-    const fill = COLORS[n.community%COLORS.length];
-    const stroke = layer==='log' ? (n.type==='state'?'#0f9d58':'#7c3aed') : '#fff';
-    const node = el('circle',{cx:p.x,cy:p.y,r,fill,stroke,'stroke-width':selected===n.id?4:(layer==='log'?2.5:1),opacity:.95});
-    node.appendChild(el('title',{},`${n.label} | частота ${fmt(n.weight)} | степень ${n.degree} | betweenness ${n.between}`));
-    node.addEventListener('mousemove',ev=>{
-      const t=$('tooltip');
-      const extra = layer==='log' ? `<br>Негатив: ${(n.risk*100).toFixed(1)}%` : `<br>PageRank: ${n.page}`;
-      t.innerHTML=`<b>${n.label}</b><br>Частота: ${fmt(n.weight)}<br>Степень: ${n.degree}<br>Посредничество: ${n.between}${extra}`;
-      t.style.display='block'; t.style.left=(ev.clientX+14)+'px'; t.style.top=(ev.clientY+14)+'px';
-    });
-    node.addEventListener('mouseleave',()=>$('tooltip').style.display='none');
-    g.appendChild(node);
-    if(labels.has(n.id)) g.appendChild(el('text',{x:p.x+r+3,y:p.y+3,fill:'#28324a','font-size':8.5,'font-weight':selected===n.id?'700':'400'},shortLabel(n.label)));
-  });
-  svg.appendChild(g);
+  cy.layout(layoutOptions()).run();
 }
 
 ['cross','product','log'].forEach(k=>$('tab'+k[0].toUpperCase()+k.slice(1)).addEventListener('click',()=>setLayer(k)));
-['minPct','nodeSelect'].forEach(id=>$(id).addEventListener('input',()=>{fitNext=true;render();}));
-$('zoomIn').addEventListener('click',()=>{fitNext=false;view.w*=0.8;view.h*=0.8;view.x+=view.w*0.1;view.y+=view.h*0.1;render();});
-$('zoomOut').addEventListener('click',()=>{fitNext=false;view.x-=view.w*0.125;view.y-=view.h*0.125;view.w*=1.25;view.h*=1.25;render();});
-$('zoomReset').addEventListener('click',()=>{fitNext=true;render();});
+['minPct','nodeSelect'].forEach(id=>$(id).addEventListener('input',render));
+$('zoomIn').addEventListener('click',()=>{if(cy)cy.zoom(cy.zoom()*1.25);});
+$('zoomOut').addEventListener('click',()=>{if(cy)cy.zoom(cy.zoom()/1.25);});
+$('zoomReset').addEventListener('click',()=>{if(cy)cy.fit(undefined,35);});
 setLayer('cross');
 </script>
 </body>
