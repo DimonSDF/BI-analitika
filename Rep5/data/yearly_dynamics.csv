@@ -1,0 +1,4 @@
+year_start,orders,customers,items,revenue,aov,active_days,active_months,is_full_year,revenue_per_active_day,revenue_yoy_pct
+2016-01-01,277,274,327,49599.49,179.06,11,3,f,4509.04,
+2017-01-01,41990,40776,47662,6767143.99,161.16,361,12,t,18745.55,
+2018-01-01,50620,49551,57483,8179479.71,161.59,241,8,f,33939.75,
