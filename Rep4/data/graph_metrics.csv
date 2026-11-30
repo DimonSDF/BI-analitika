@@ -1,0 +1,4 @@
+layer,nodes,edges,components,largest_component,modularity,avg_degree,density,top_degree_node,top_betweenness_node
+co_purchase,40,169,1,40,0.1714,8.45,0.216667,moveis_decoracao,moveis_decoracao
+product_cobuy,63,47,25,6,0.884,1.4921,0.024066,ferramentas_ja 422879,beleza_saude 7c1bd9
+logistics,63,245,1,63,0.1442,7.7778,0.125448,SP,SP

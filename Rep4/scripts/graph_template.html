@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module G — сетевой анализ (team_1)</title>
+<style>
+  :root{--bg:#f5f7fb;--card:#fff;--ink:#16203a;--muted:#6b7691;--line:#e2e8f3;--blue:#2563eb;--green:#0f9d58;--red:#d93025;--violet:#7c3aed}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+  header{background:linear-gradient(120deg,#111a31,#2b3f74);color:#fff;padding:20px 28px}
+  header h1{margin:0;font-size:23px;font-weight:650}
+  header p{margin:5px 0 0;color:#c8d4ee;font-size:13px}
+  .wrap{max-width:1400px;margin:0 auto;padding:20px 24px 40px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .tabs button{border:1px solid var(--line);background:#fff;color:var(--muted);padding:9px 16px;border-radius:9px;font-weight:600;cursor:pointer}
+  .tabs button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+  .stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stat .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .stat .v{font-size:20px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .layout{display:grid;grid-template-columns:1fr 300px;gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+  .card h2{margin:0 0 8px;font-size:16px}
+  .sub{color:var(--muted);font-size:12px}
+  .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:12px 0 6px}
+  .controls label{font-size:12px;color:var(--muted);font-weight:600}
+  select,input[type=range]{accent-color:var(--blue)}
+  select{height:34px;max-width:260px;border:1px solid var(--line);border-radius:7px;padding:0 8px;font-size:13px;background:#fff;color:var(--ink)}
+  input[type=range]{width:190px}
+  .btn{height:30px;min-width:30px;border:1px solid var(--line);background:#fff;border-radius:7px;cursor:pointer;font-weight:600;color:var(--muted)}
+  #graph{width:100%;height:660px;display:block;border-radius:10px;background:linear-gradient(180deg,#fbfcff,#f3f6fc)}
+  .legend-row{display:flex;align-items:center;gap:7px;margin:5px 0;font-size:12px;color:#39445c}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .line{width:18px;height:3px;border-radius:2px;display:inline-block}
+  .tooltip{position:fixed;pointer-events:none;background:#111a31;color:#fff;padding:9px 11px;border-radius:8px;font-size:12px;max-width:290px;z-index:20;display:none;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+  .tooltip b{color:#8fb4ff}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{color:var(--muted);font-size:11px;text-transform:uppercase}
+  .tag{display:inline-block;padding:2px 7px;border-radius:10px;background:#eef2ff;color:#1d4ed8;font-size:11px;font-weight:600}
+  .tag.risk{background:#feeceb;color:#b3261e}
+  .note{background:#fff;border-left:4px solid var(--violet);border-radius:0 10px 10px 0;padding:12px 16px;font-size:13px;color:#39445c}
+  @media(max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Сетевой анализ Olist — кросс-селл и логистические риски</h1>
+  <p>Команда team_1 · таблицы team_1.team_1_graph_* · Cytoscape.js + ELK (офлайн)</p>
+</header>
+<div class="wrap">
+  <div class="tabs">
+    <button id="tabCross" class="active">Категории: кросс-селл</button>
+    <button id="tabProduct">Товары: кросс-селл</button>
+    <button id="tabLog">Сеть рисков: штат → категория</button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="layout">
+    <div class="card">
+      <h2 id="graphTitle">Граф совместных покупок: категории</h2>
+      <div class="sub" id="graphSub"></div>
+      <div class="controls">
+        <label for="nodeSelect">Узел:</label>
+        <select id="nodeSelect"><option value="">Весь граф</option></select>
+        <label for="minPct"><span id="pctLabel">Мин. частота пары</span>: <b id="pctVal">0%</b></label>
+        <input id="minPct" type="range" min="0" max="100" value="0">
+        <button class="btn" id="zoomIn" title="Приблизить">+</button>
+        <button class="btn" id="zoomOut" title="Отдалить">−</button>
+        <button class="btn" id="zoomReset" title="Показать весь граф">↺</button>
+      </div>
+      <div id="graph"></div>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Легенда</h2>
+        <div id="legend"></div>
+      </div>
+      <div class="card">
+        <h2>Как читать граф</h2>
+        <div class="sub" id="method"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="recTitle">Рекомендации</h2>
+    <div class="sub" id="recSub"></div>
+    <table><thead><tr><th>Тип</th><th>Объект</th><th>Приоритет</th><th>Обоснование</th><th>Действие</th></tr></thead><tbody id="recBody"></tbody></table>
+  </div>
+
+  <div class="card note"><strong>Метрики:</strong> степень, взвешенная степень, центральность по посредничеству (betweenness), близость (closeness), PageRank и сообщества Louvain посчитаны в networkx. Размер узла — частота совместных покупок (сумма поддержек ребер), толщина ребра — частота пары. Укладка: Cytoscape.js (концентрическая по частоте) и ELK (двухслойная для логистики).</div>
+</div>
+<div class="tooltip" id="tooltip"></div>
+
+<script src="vendor/js/cytoscape-3.33.4.min.js"></script>
+<script src="vendor/js/elk-0.11.1.bundled.js"></script>
+<script src="vendor/js/cytoscape-elk-2.3.0.js"></script>
+<script>
+const DATA = __DATA_JSON__;
+const COLORS = ['#2563eb','#7c3aed','#0f9d58','#f59e0b','#d93025','#06b6d4','#ec4899','#64748b','#84cc16','#f97316'];
+const $ = id => document.getElementById(id);
+cytoscape.use(cytoscapeElk);
+
+const CONF = {
+  cross: {
+    title: 'Граф совместных покупок: категории',
+    sub: 'Концентрические кольца: чаще покупаемые категории ближе к центру. Выберите категорию в списке или кликните по узлу, чтобы увидеть её окружение.',
+    method: mt => `Ребро — категории, купленные в одном заказе или одним клиентом. Фильтр задаёт минимальную частоту пары в процентах от самой частой пары сети (всего ${fmt(mt[2])} связей).`,
+    pctLabel: 'Мин. частота пары', defaultPct: 8,
+    recTitle: 'Кросс-селл на уровне категорий',
+    recSub: 'Приоритет = поддержка × ln(1 + lift); пары с поддержкой от 20 случаев.'
+  },
+  product: {
+    title: 'Граф совместных покупок: товары',
+    sub: '1000 самых популярных товаров; размер узла — частота покупок. Сеть разрежена, поэтому фильтр по умолчанию выключен.',
+    method: mt => `Ребро — два товара, купленные одним клиентом (поддержка от 3). Фильтр — минимальная частота пары в процентах от самой частой пары (всего ${fmt(mt[2])} связей).`,
+    pctLabel: 'Мин. частота пары', defaultPct: 0,
+    recTitle: 'Кросс-селл: конкретные пары товаров',
+    recSub: 'Приоритет = поддержка × ln(1 + lift); пары с поддержкой от 10 клиентов.'
+  },
+  log: {
+    title: 'Граф логистических рисков: штат → категория',
+    sub: 'Укладка ELK слева направо: штаты слева, категории справа. Выберите узел, чтобы оставить только его связи.',
+    method: mt => `Ребро — пара «штат — категория» с не менее 20 отзывами. Фильтр задаёт минимальную долю негативных отзывов в паре (всего ${fmt(mt[2])} связей).`,
+    pctLabel: 'Мин. негатив пары', defaultPct: 45,
+    recTitle: 'Логистика: точки риска',
+    recSub: 'Пары штат/категория с негативом от 45% при не менее 50 отзывах.'
+  }
+};
+let layer = 'cross', cy = null;
+
+function fmt(v){return new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(v);}
+function shortLabel(s){return s.length>18 ? s.slice(0,17)+'…' : s;}
+function nodeSize(n){return Math.min(36, 8 + Math.sqrt(n.weight)*1.8);}
+function edgeWidth(pct){return 1 + 5*Math.sqrt(Math.min(100,Math.max(0,pct))/100);}
+function nodeColor(n){return COLORS[n.community%COLORS.length];}
+function nodeBorder(n){return layer==='log' ? (n.type==='state'?'#0f9d58':'#7c3aed') : '#ffffff';}
+
+function setLayer(name){
+  layer = name;
+  ['cross','product','log'].forEach(k=>$('tab'+k[0].toUpperCase()+k.slice(1)).classList.toggle('active',k===name));
+  const d = DATA[name], mt = d.metrics, c = CONF[name];
+  $('graphTitle').textContent = c.title;
+  $('graphSub').textContent = c.sub;
+  $('method').textContent = c.method(mt);
+  $('pctLabel').textContent = c.pctLabel;
+  $('minPct').value = c.defaultPct;
+  $('pctVal').textContent = c.defaultPct + '%';
+  const stats = [
+    ['Узлы',fmt(mt[1])],['Ребра',fmt(mt[2])],['Компоненты',fmt(mt[3])],
+    ['Модулярность',Number(mt[5]).toFixed(3)],['Ср. степень',Number(mt[6]).toFixed(2)],
+    ['Сообщества',d.communities]
+  ];
+  $('stats').innerHTML = stats.map(([l,v])=>`<div class="stat"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
+  const options = d.nodes.slice().sort((a,b)=>a.label.localeCompare(b.label,'ru'))
+    .map(n=>`<option value="${n.id}">${shortLabel(n.label)}</option>`).join('');
+  $('nodeSelect').innerHTML = `<option value="">Весь граф</option>${options}`;
+  $('recTitle').textContent = c.recTitle;
+  $('recSub').textContent = c.recSub;
+  renderLegend(); renderRecs();
+  if(cy){cy.destroy();cy=null;}
+  render();
+}
+
+function renderLegend(){
+  const d = DATA[layer];
+  const comms = [...new Set(d.nodes.map(n=>n.community))].sort((a,b)=>a-b);
+  let html = comms.slice(0,8).map(c=>`<div class="legend-row"><i class="dot" style="background:${COLORS[c%COLORS.length]}"></i>Сообщество ${c+1}</div>`).join('');
+  html += '<div class="legend-row"><i class="dot" style="background:#fff;border:2px solid #0f9d58;width:14px;height:14px"></i>Штат (только сеть рисков)</div>';
+  html += '<div class="legend-row"><i class="dot" style="background:#fff;border:2px solid #7c3aed;width:14px;height:14px"></i>Категория (только сеть рисков)</div>';
+  const sizeText = layer==='log' ? 'сумма отзывов' : 'частота совместных покупок';
+  const edgeText = layer==='log' ? 'выше доля негатива' : 'чаще покупают вместе';
+  html += `<div class="legend-row"><span style="display:inline-block;width:22px;text-align:center"><i class="dot" style="background:#94a3b8;width:5px;height:5px"></i> <i class="dot" style="background:#94a3b8;width:14px;height:14px"></i></span>Размер узла — ${sizeText}</div>`;
+  html += `<div class="legend-row"><i class="line" style="background:#93a4c4"></i>Чем толще ребро, тем ${edgeText}</div>`;
+  if(layer==='log') html += '<div class="legend-row"><i class="line" style="background:#d93025"></i>Негатив ≥ 45%</div>';
+  $('legend').innerHTML = html;
+}
+
+function renderRecs(){
+  const rows = DATA[layer].recs || [];
+  $('recBody').innerHTML = rows.slice(0,10).map(r=>`<tr><td><span class="tag ${r.type==='logistics_risk'?'risk':''}">${r.type==='cross_sell'?'бандл':'риск'}</span></td><td>${r.s} → ${r.o}</td><td>${Number(r.score).toFixed(2)}</td><td>${r.e}</td><td>${r.a}</td></tr>`).join('') || '<tr><td colspan="5">Нет данных</td></tr>';
+}
+
+function makeElements(){
+  const d = DATA[layer], selected = $('nodeSelect').value, minPct = +$('minPct').value;
+  const active = d.edges.filter(e=>e.pct>=minPct);
+  const links = selected ? active.filter(e=>e.s===selected||e.t===selected) : active;
+  const ids = new Set(links.flatMap(e=>[e.s,e.t]));
+  if(selected) ids.add(selected);
+  const nodes = d.nodes.filter(n=>ids.has(n.id));
+  const labels = new Set(nodes.slice().sort((a,b)=>b.weight-a.weight).slice(0,selected?nodes.length:12).map(n=>n.id));
+  const byId = new Map(d.nodes.map(n=>[n.id,n]));
+
+  const els = nodes.map(n=>({
+    group:'nodes',
+    data:{
+      id:n.id, label:shortLabel(n.label), displayLabel:labels.has(n.id)?shortLabel(n.label):'',
+      size:nodeSize(n), color:nodeColor(n), border:nodeBorder(n),
+      level: n.id===selected ? 1e6 : Math.sqrt(n.weight),
+      tip:`<b>${n.label}</b><br>Частота: ${fmt(n.weight)}<br>Степень: ${n.degree}<br>Посредничество: ${n.between}<br>${layer==='log'?`Негатив: ${(n.risk*100).toFixed(1)}%`:`PageRank: ${n.page}`}`
+    },
+    classes: labels.has(n.id)?'hub':''
+  }));
+  links.forEach((e,i)=>{
+    const a=byId.get(e.s), b=byId.get(e.t);
+    els.push({group:'edges',data:{
+      id:'e'+i, source:e.s, target:e.t, width:edgeWidth(e.pct),
+      color: layer==='log' ? (e.pct>=45?'#d93025':'#b9c5d9') : '#9aaac6',
+      opacity: layer==='log'?0.85:0.65,
+      tip: layer==='log'
+        ? `${a.label} → ${b.label}<br>Отзывов: ${fmt(e.w)}<br>Негатив: ${e.pct}%`
+        : `${a.label} ↔ ${b.label}<br>Поддержка: ${fmt(e.w)}<br>Доля от максимума: ${e.pct}%<br>Lift: ${e.lift}`
+    }});
+  });
+  return els;
+}
+
+function styleSheet(){
+  return [
+    {selector:'node',style:{
+      'width':'data(size)','height':'data(size)',
+      'background-color':'data(color)','border-color':'data(border)',
+      'border-width':layer==='log'?3:1.5,
+      'label':'data(displayLabel)','color':'#28324a','font-size':10,
+      'text-valign':'bottom','text-margin-y':5,
+      'text-background-color':'#ffffff','text-background-opacity':0.8,'text-background-padding':'2px',
+      'overlay-opacity':0
+    }},
+    {selector:'node.hub',style:{'font-weight':700}},
+    {selector:'node:selected',style:{'border-width':5,'border-color':'#111a31'}},
+    {selector:'edge',style:{
+      'width':'data(width)','line-color':'data(color)','opacity':'data(opacity)',
+      'curve-style':'straight','overlay-opacity':0
+    }},
+    {selector:'edge:selected',style:{'line-color':'#111a31','opacity':1}}
+  ];
+}
+
+function layoutOptions(){
+  if(layer==='log'){
+    return {
+      name:'elk', fit:true, padding:35, animate:false, nodeDimensionsIncludeLabels:true,
+      elk:{algorithm:'layered','elk.direction':'RIGHT','elk.spacing.nodeNode':26,'elk.layered.spacing.nodeNodeBetweenLayers':70}
+    };
+  }
+  return {
+    name:'concentric', fit:true, padding:40, animate:false,
+    minNodeSpacing:30, concentric:n=>n.data('level'), levelWidth:()=>50
+  };
+}
+
+function bindEvents(){
+  cy.on('mouseover','node',evt=>{
+    const t=$('tooltip');
+    t.innerHTML=evt.target.data('tip');
+    t.style.display='block';t.style.left=(evt.originalEvent.clientX+14)+'px';t.style.top=(evt.originalEvent.clientY+14)+'px';
+  });
+  cy.on('mousemove','node',evt=>{
+    const t=$('tooltip');t.style.left=(evt.originalEvent.clientX+14)+'px';t.style.top=(evt.originalEvent.clientY+14)+'px';
+  });
+  cy.on('mouseout','node',()=>$('tooltip').style.display='none');
+  cy.on('tap','node',evt=>{$('nodeSelect').value=evt.target.id();render();});
+  cy.on('tap',evt=>{if(evt.target===cy){$('nodeSelect').value='';render();}});
+}
+
+function render(){
+  const els = makeElements();
+  $('pctVal').textContent = $('minPct').value + '%';
+  $('tooltip').style.display='none';
+  if(!cy){
+    cy = cytoscape({container:$('graph'),elements:els,style:styleSheet(),layout:{name:'preset'},minZoom:0.2,maxZoom:2.2,wheelSensitivity:0.2});
+    bindEvents();
+  } else {
+    cy.elements().remove();
+    cy.add(els);
+  }
+  cy.layout(layoutOptions()).run();
+}
+
+['cross','product','log'].forEach(k=>$('tab'+k[0].toUpperCase()+k.slice(1)).addEventListener('click',()=>setLayer(k)));
+['minPct','nodeSelect'].forEach(id=>$(id).addEventListener('input',render));
+$('zoomIn').addEventListener('click',()=>{if(cy)cy.zoom(cy.zoom()*1.25);});
+$('zoomOut').addEventListener('click',()=>{if(cy)cy.zoom(cy.zoom()/1.25);});
+$('zoomReset').addEventListener('click',()=>{if(cy)cy.fit(undefined,35);});
+setLayer('cross');
+</script>
+</body>
+</html>
