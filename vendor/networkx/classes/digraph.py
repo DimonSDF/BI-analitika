@@ -14,6 +14,7 @@ from networkx.classes.reportviews import (
     OutDegreeView,
     OutEdgeView,
 )
+from networkx.exception import NetworkXError
 
 __all__ = ["DiGraph"]
 
@@ -337,7 +338,7 @@ class DiGraph(Graph):
     # in order to provide a backend that allows class instantiation, this method
     # can be overridden to return your own backend graph class.
     @nx._dispatchable(name="digraph__new__", graphs=None, returns_graph=True)
-    def __new__(cls, *args, **kwargs):
+    def __new__(cls, incoming_graph_data=None, **attr):
         return object.__new__(cls)
 
     def __init__(self, incoming_graph_data=None, **attr):
@@ -609,7 +610,7 @@ class DiGraph(Graph):
             nbrs = self._succ[n]
             del self._node[n]
         except KeyError as err:  # NetworkXError if n not in self
-            raise nx.NetworkXError(f"The node {n} is not in the digraph.") from err
+            raise NetworkXError(f"The node {n} is not in the digraph.") from err
         for u in nbrs:
             del self._pred[u][n]  # remove all edges n-u in digraph
         del self._succ[n]  # remove node from succ
@@ -807,7 +808,7 @@ class DiGraph(Graph):
                 u, v = e
                 dd = {}
             else:
-                raise nx.NetworkXError(f"Edge tuple {e} must be a 2-tuple or 3-tuple.")
+                raise NetworkXError(f"Edge tuple {e} must be a 2-tuple or 3-tuple.")
             if u not in self._succ:
                 if u is None:
                     raise ValueError("None cannot be a node")
@@ -858,7 +859,7 @@ class DiGraph(Graph):
             del self._succ[u][v]
             del self._pred[v][u]
         except KeyError as err:
-            raise nx.NetworkXError(f"The edge {u}-{v} not in graph.") from err
+            raise NetworkXError(f"The edge {u}-{v} not in graph.") from err
         nx._clear_cache(self)
 
     def remove_edges_from(self, ebunch):
@@ -935,7 +936,7 @@ class DiGraph(Graph):
         try:
             return iter(self._succ[n])
         except KeyError as err:
-            raise nx.NetworkXError(f"The node {n} is not in the digraph.") from err
+            raise NetworkXError(f"The node {n} is not in the digraph.") from err
 
     # digraph definitions
     neighbors = successors
@@ -963,7 +964,7 @@ class DiGraph(Graph):
         try:
             return iter(self._pred[n])
         except KeyError as err:
-            raise nx.NetworkXError(f"The node {n} is not in the digraph.") from err
+            raise NetworkXError(f"The node {n} is not in the digraph.") from err
 
     @cached_property
     def edges(self):
@@ -1113,8 +1114,8 @@ class DiGraph(Graph):
         >>> nx.add_path(G, [0, 1, 2, 3])
         >>> G.degree(0)  # node 0 with degree 1
         1
-        >>> dict(G.degree([0, 1, 2]))
-        {0: 1, 1: 2, 2: 2}
+        >>> list(G.degree([0, 1, 2]))
+        [(0, 1), (1, 2), (2, 2)]
 
         """
         return DiDegreeView(self)
@@ -1160,8 +1161,8 @@ class DiGraph(Graph):
         >>> nx.add_path(G, [0, 1, 2, 3])
         >>> G.in_degree(0)  # node 0 with degree 0
         0
-        >>> dict(G.in_degree([0, 1, 2]))
-        {0: 0, 1: 1, 2: 1}
+        >>> list(G.in_degree([0, 1, 2]))
+        [(0, 0), (1, 1), (2, 1)]
 
         """
         return InDegreeView(self)
@@ -1207,8 +1208,8 @@ class DiGraph(Graph):
         >>> nx.add_path(G, [0, 1, 2, 3])
         >>> G.out_degree(0)  # node 0 with degree 1
         1
-        >>> dict(G.out_degree([0, 1, 2]))
-        {0: 1, 1: 1, 2: 1}
+        >>> list(G.out_degree([0, 1, 2]))
+        [(0, 1), (1, 1), (2, 1)]
 
         """
         return OutDegreeView(self)

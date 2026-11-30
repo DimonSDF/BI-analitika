@@ -8,7 +8,7 @@
 - `sql/02_checks.sql` — проверка связности, метрик и рекомендаций
 - `scripts/build_module_g.py` — построение графов, метрики, рекомендации, визуализация
 - `scripts/graph_template.html` — шаблон интерактивной страницы
-- `vendor/networkx-3.7` — локально установленный wheel networkx (без numpy)
+- `vendor/networkx` + `vendor/networkx-3.6.dist-info` — локально установленный wheel networkx 3.6 (релиз 24.11.2025, без numpy)
 - `vendor/js/` — локальные Cytoscape.js 3.33.4, ELK 0.11.1 и плагин cytoscape-elk 2.3.0 (дашборд работает офлайн)
 - `data/graph_*.csv` — выгрузки узлов, ребер, метрик и рекомендаций
 - `dashboard.html` — интерактивная визуализация с тремя вкладками и легендой
@@ -27,12 +27,15 @@
 ## Запуск
 
 ```bash
-docker exec -e PGPASSWORD='Qw3rty_T1!' -i bi_postgres \
+export PGPASSWORD='<пароль команды>'
+docker exec -e PGPASSWORD="$PGPASSWORD" -i bi_postgres \
   psql -U team_1 -d bi_champ -f - < sql/01_create_graph_tables.sql
 PYTHONPATH=vendor python3 scripts/build_module_g.py
-docker exec -e PGPASSWORD='Qw3rty_T1!' -i bi_postgres \
+docker exec -e PGPASSWORD="$PGPASSWORD" -i bi_postgres \
   psql -U team_1 -d bi_champ -f - < sql/02_checks.sql
 ```
+
+Пароль берётся только из переменной окружения `PGPASSWORD`; в скриптах и SQL секретов нет.
 
 Откройте `dashboard.html` в браузере: вкладки «Категории», «Товары», «Сеть рисков». Визуализация строится на Cytoscape.js; логистический слой укладывается ELK слева направо. Выберите узел в списке или кликните по нему, чтобы получить локальную сеть; единственный ползунок задаёт минимальную частоту пары (в слое риска — минимальный негатив). Размер узла равен частоте покупок, легенда и подсказки поясняют цвет и толщину линий.
 

@@ -18,7 +18,7 @@
 
 ## 2. Метрики и ключевые компоненты
 
-Рассчитаны в `networkx` 3.7 (локально установленный wheel без numpy): степень и взвешенная степень, центральность по посредничеству (betweenness), близость (closeness), PageRank, сообщества Louvain.
+Рассчитаны в `networkx` 3.6 (локально установленный wheel без numpy, релиз 24.11.2025): степень и взвешенная степень, центральность по посредничеству (betweenness), близость (closeness), PageRank, сообщества Louvain.
 
 | Слой | Узел с макс. степенью | Узел-«мост» (betweenness) |
 |---|---|---|
@@ -85,10 +85,11 @@
 ## 6. Воспроизведение и ограничения
 
 ```bash
-docker exec -e PGPASSWORD='Qw3rty_T1!' -i bi_postgres \
+export PGPASSWORD='<пароль команды>'
+docker exec -e PGPASSWORD="$PGPASSWORD" -i bi_postgres \
   psql -U team_1 -d bi_champ -f - < sql/01_create_graph_tables.sql
 PYTHONPATH=vendor python3 scripts/build_module_g.py
-docker exec -e PGPASSWORD='Qw3rty_T1!' -i bi_postgres \
+docker exec -e PGPASSWORD="$PGPASSWORD" -i bi_postgres \
   psql -U team_1 -d bi_champ -f - < sql/02_checks.sql
 ```
 

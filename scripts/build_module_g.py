@@ -25,7 +25,9 @@ from networkx.algorithms.link_analysis.pagerank_alg import _pagerank_python
 DATA = ROOT / "data"
 TEMPLATE = ROOT / "scripts" / "graph_template.html"
 OUTPUT = ROOT / "dashboard.html"
-PGPASSWORD = os.environ.get("PGPASSWORD", "Qw3rty_T1!")
+PGPASSWORD = os.environ.get("PGPASSWORD")  # пароль передаётся через окружение, в коде секретов нет
+if not PGPASSWORD:
+    raise SystemExit("Set PGPASSWORD environment variable before running the build")
 TOP_PRODUCTS = 1000      # узлы-товары: 1000 чаще всего покупаемых товаров
 MIN_PAIR_SUPPORT = 5     # minimum support for category-category edges
 MIN_PRODUCT_SUPPORT = 3  # minimum support for product-product edges
@@ -468,6 +470,9 @@ def main() -> None:
     write_csv(DATA / "graph_recommendations.csv", rec_header, all_recs)
 
     print("6/7 load results into team_1 tables")
+    # Перезапуск сборки должен быть идемпотентным: очищаем таблицы перед COPY.
+    psql("TRUNCATE team_1.team_1_graph_nodes, team_1.team_1_graph_edges, "
+         "team_1.team_1_graph_metrics, team_1.team_1_graph_recommendations")
     copy_in("team_1_graph_nodes", node_header, node_header, all_nodes)
     copy_in("team_1_graph_edges", edge_header, edge_header, all_edges)
     copy_in("team_1_graph_metrics", metric_header, metric_header, all_metrics)
