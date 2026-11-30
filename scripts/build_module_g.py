@@ -10,7 +10,6 @@ import io
 import json
 import math
 import os
-import random
 import subprocess
 import sys
 from collections import Counter, defaultdict
@@ -27,7 +26,7 @@ DATA = ROOT / "data"
 TEMPLATE = ROOT / "scripts" / "graph_template.html"
 OUTPUT = ROOT / "dashboard.html"
 PGPASSWORD = os.environ.get("PGPASSWORD", "Qw3rty_T1!")
-TOP_PRODUCTS = 1000      # product nodes: most frequently bought by customers
+TOP_PRODUCTS = 1000      # узлы-товары: 1000 чаще всего покупаемых товаров
 MIN_PAIR_SUPPORT = 5     # minimum support for category-category edges
 MIN_PRODUCT_SUPPORT = 3  # minimum support for product-product edges
 MIN_RISK_DOCS = 20       # minimum reviews for a state-category edge
@@ -84,48 +83,6 @@ def copy_in(table: str, columns: list[str], header: list[str], rows: list[list])
     psql(f"COPY team_1.{table} ({', '.join(columns)}) FROM STDIN WITH CSV HEADER", buf.getvalue())
 
 # ---------------------------------------------------------------------------
-# Layout: small pure-Python force simulation (networkx layouts need numpy)
-# ---------------------------------------------------------------------------
-
-def force_layout(nodes: list[str], edges: list[tuple[str, str]],
-                 initial: dict[str, tuple[float, float]] | None = None,
-                 iterations: int = 220, seed: int = 7) -> dict[str, tuple[float, float]]:
-    rng = random.Random(seed)
-    pos = {n: list(initial[n]) if initial and n in initial else
-           [rng.uniform(-90, 90), rng.uniform(-90, 90)] for n in nodes}
-    k = 34.0
-    for step in range(iterations):
-        cool = max(0.08, 1.0 - step / iterations)
-        for i, a in enumerate(nodes):
-            dx = dy = 0.0
-            for b in nodes[i + 1:]:
-                vx, vy = pos[a][0] - pos[b][0], pos[a][1] - pos[b][1]
-                d2 = vx * vx + vy * vy + 0.01
-                d = math.sqrt(d2)
-                force = k * k / d2
-                dx += vx / d * force
-                dy += vy / d * force
-                pos[b][0] -= vx / d * force * 0.5
-                pos[b][1] -= vy / d * force * 0.5
-            pos[a][0] += dx * 0.012 * cool
-            pos[a][1] += dy * 0.012 * cool
-        for a, b in edges:
-            vx, vy = pos[b][0] - pos[a][0], pos[b][1] - pos[a][1]
-            d = math.sqrt(vx * vx + vy * vy) + 0.01
-            force = (d - k) / d * 0.08 * cool
-            pos[a][0] += vx * force
-            pos[a][1] += vy * force
-            pos[b][0] -= vx * force
-            pos[b][1] -= vy * force
-        cx = sum(p[0] for p in pos.values()) / len(pos)
-        cy = sum(p[1] for p in pos.values()) / len(pos)
-        for p in pos.values():
-            p[0] -= cx * 0.02
-            p[1] -= cy * 0.02
-    return {n: (round(pos[n][0], 2), round(pos[n][1], 2)) for n in nodes}
-
-# ---------------------------------------------------------------------------
-# Graph builders
 # ---------------------------------------------------------------------------
 
 def compute_metrics(G: nx.Graph, weight: str) -> dict:
@@ -389,48 +346,70 @@ def build_logistics(risk_rows: list[dict]) -> dict:
 # ---------------------------------------------------------------------------
 
 def make_payload(*layers: tuple[str, dict]) -> dict:
+    """Deterministic layouts: community arcs for co-purchase, two columns for logistics.
+
+    Node size and edge width follow purchase frequency, not simulation noise;
+    the dashboard can also rebuild an ego view around any selected node.
+    """
     payload = {}
     for key, result in layers:
         G, m = result["G"], result["metrics"]
         if len(G) > 180:
-            keep = set(sorted(G.nodes(), key=lambda n: -m["degree"][n])[:180])
+            keep = set(sorted(G.nodes(), key=lambda n: -m["weighted"][n])[:180])
         else:
             keep = set(G.nodes())
         nodes = [n for n in G.nodes() if n in keep]
         edges = [(a, b) for a, b in G.edges() if a in keep and b in keep]
+        pos = {}
+
         if key == "log":
-            initial = {}
-            states = [n for n in nodes if n.startswith("S:")]
-            cats = [n for n in nodes if n.startswith("C:")]
-            for i, n in enumerate(states):
-                initial[n] = (-90, -70 + 140 * i / max(1, len(states) - 1))
-            for i, n in enumerate(cats):
-                initial[n] = (90, -90 + 180 * i / max(1, len(cats) - 1))
+            left = sorted([n for n in nodes if n.startswith("S:")],
+                          key=lambda n: -m["weighted"][n])
+            right = sorted([n for n in nodes if n.startswith("C:")],
+                           key=lambda n: -m["weighted"][n])
+            for i, n in enumerate(left):
+                pos[n] = (-95, -115 + 230 * i / max(1, len(left) - 1))
+            for i, n in enumerate(right):
+                pos[n] = (95, -115 + 230 * i / max(1, len(right) - 1))
+            max_support = max((G[a][b]["docs"] for a, b in edges), default=1)
         else:
-            initial = {}
-            for c, members in enumerate(m["communities"]):
-                angle = 2 * math.pi * c / max(1, len(m["communities"]))
-                for i, n in enumerate(sorted(members)):
-                    if n in keep:
-                        initial[n] = (60 * math.cos(angle) + 8 * (i % 5),
-                                      60 * math.sin(angle) + 8 * (i // 5))
-        pos = force_layout(nodes, edges, initial)
+            comms = sorted(m["communities"], key=lambda c: -len(c))
+            total_slots = len(nodes) + 1.4 * len(comms)
+            step = 2 * math.pi / total_slots
+            cursor = 0.0
+            for comm in comms:
+                members = sorted((n for n in comm if n in keep),
+                                 key=lambda n: -m["weighted"][n])
+                for n in members:
+                    ang = cursor * step
+                    pos[n] = (108 * math.cos(ang), 108 * math.sin(ang))
+                    cursor += 1
+                cursor += 1.4
+            max_support = max((G[a][b]["support"] for a, b in edges), default=1)
+
         node_js = []
         for n in nodes:
             d = G.nodes[n]
             node_js.append({
                 "id": n, "label": d["label"], "type": d.get("node_type", ""),
                 "community": m["comm_of"][n], "degree": m["degree"][n],
+                "weight": round(m["weighted"][n], 2),
                 "between": round(m["between"][n], 4), "page": round(m["page"][n], 4),
-                "risk": round(d.get("risk", 0), 4), "orders": d.get("orders", d.get("docs", 0)),
+                "risk": round(d.get("risk", 0), 4),
+                "freq": d.get("orders", d.get("docs", 0)),
                 "x": pos[n][0], "y": pos[n][1],
             })
         edge_js = []
         for a, b in edges:
             data = G[a][b]
+            if key == "log":
+                support, pct = data["docs"], round(data["negative_share"] * 100, 2)
+            else:
+                support = data["support"]
+                pct = round(100 * support / max_support, 2)
             edge_js.append({
-                "s": a, "t": b, "w": data.get("support", data.get("docs", 1)),
-                "lift": data.get("lift") if key == "cross" else None,
+                "s": a, "t": b, "w": support, "pct": pct,
+                "lift": round(data.get("lift", 0), 2),
                 "risk": round(data.get("negative_share", 0), 3),
             })
         payload[key] = {

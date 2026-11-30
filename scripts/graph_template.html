@@ -12,7 +12,7 @@
   header h1{margin:0;font-size:23px;font-weight:650}
   header p{margin:5px 0 0;color:#c8d4ee;font-size:13px}
   .wrap{max-width:1400px;margin:0 auto;padding:20px 24px 40px}
-  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
   .tabs button{border:1px solid var(--line);background:#fff;color:var(--muted);padding:9px 16px;border-radius:9px;font-weight:600;cursor:pointer}
   .tabs button.active{background:var(--blue);border-color:var(--blue);color:#fff}
   .stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
@@ -23,15 +23,17 @@
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
   .card h2{margin:0 0 8px;font-size:16px}
   .sub{color:var(--muted);font-size:12px}
-  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px}
+  .controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:12px 0 6px}
   .controls label{font-size:12px;color:var(--muted);font-weight:600}
-  input[type=range]{width:120px}
-  select,input[type=text]{height:32px;border:1px solid var(--line);border-radius:7px;padding:0 8px;font-size:13px;background:#fff}
-  #graph{width:100%;height:640px;display:block;border-radius:10px;background:linear-gradient(180deg,#fbfcff,#f3f6fc)}
+  select,input[type=range]{accent-color:var(--blue)}
+  select{height:34px;max-width:250px;border:1px solid var(--line);border-radius:7px;padding:0 8px;font-size:13px;background:#fff;color:var(--ink)}
+  input[type=range]{width:190px}
+  .btn{height:30px;min-width:30px;border:1px solid var(--line);background:#fff;border-radius:7px;cursor:pointer;font-weight:600;color:var(--muted)}
+  #graph{width:100%;height:660px;display:block;border-radius:10px;background:linear-gradient(180deg,#fbfcff,#f3f6fc)}
   .legend-row{display:flex;align-items:center;gap:7px;margin:5px 0;font-size:12px;color:#39445c}
   .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
   .line{width:18px;height:3px;border-radius:2px;display:inline-block}
-  .tooltip{position:fixed;pointer-events:none;background:#111a31;color:#fff;padding:9px 11px;border-radius:8px;font-size:12px;max-width:280px;z-index:20;display:none;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+  .tooltip{position:fixed;pointer-events:none;background:#111a31;color:#fff;padding:9px 11px;border-radius:8px;font-size:12px;max-width:290px;z-index:20;display:none;box-shadow:0 8px 20px rgba(0,0,0,.2)}
   .tooltip b{color:#8fb4ff}
   table{width:100%;border-collapse:collapse;font-size:12px}
   th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
@@ -45,7 +47,7 @@
 <body>
 <header>
   <h1>Сетевой анализ Olist — кросс-селл и логистические риски</h1>
-  <p>Команда team_1 · построено на team_1.team_1_graph_* · networkx + собственный force-layout · __GENERATED_AT__</p>
+  <p>Команда team_1 · таблицы team_1.team_1_graph_* · networkx + детерминированная укладка · __GENERATED_AT__</p>
 </header>
 <div class="wrap">
   <div class="tabs">
@@ -58,16 +60,18 @@
 
   <div class="layout">
     <div class="card">
-      <h2 id="graphTitle">Граф совместных покупок</h2>
-      <div class="sub" id="graphSub">Размер узла — степень, толщина ребра — число совместных заказов.</div>
+      <h2 id="graphTitle">Граф совместных покупок: категории</h2>
+      <div class="sub" id="graphSub"></div>
       <div class="controls">
-        <label>Мин. степень: <span id="degVal">1</span></label><input id="minDeg" type="range" min="1" max="20" value="1">
-        <label>Мин. вес ребра: <span id="wtVal">1</span></label><input id="minW" type="range" min="1" max="50" value="1">
-        <label>Сообщество:</label><select id="community"><option value="all">Все</option></select>
-        <label>Поиск:</label><input id="search" type="text" placeholder="название узла">
-        <button id="zoomIn">+</button><button id="zoomOut">−</button><button id="zoomReset">Сброс</button>
+        <label for="nodeSelect">Узел:</label>
+        <select id="nodeSelect"><option value="">Весь граф</option></select>
+        <label for="minPct"><span id="pctLabel">Мин. частота пары</span>: <b id="pctVal">0%</b></label>
+        <input id="minPct" type="range" min="0" max="100" value="0">
+        <button class="btn" id="zoomIn" title="Приблизить">+</button>
+        <button class="btn" id="zoomOut" title="Отдалить">−</button>
+        <button class="btn" id="zoomReset" title="Сбросить масштаб">↺</button>
       </div>
-      <svg id="graph" viewBox="-180 -180 360 360"></svg>
+      <svg id="graph" viewBox="-150 -150 300 300"></svg>
     </div>
     <div>
       <div class="card">
@@ -75,7 +79,7 @@
         <div id="legend"></div>
       </div>
       <div class="card">
-        <h2>Что значит сеть</h2>
+        <h2>Как читать граф</h2>
         <div class="sub" id="method"></div>
       </div>
     </div>
@@ -84,10 +88,10 @@
   <div class="card">
     <h2 id="recTitle">Рекомендации</h2>
     <div class="sub" id="recSub"></div>
-    <table><thead><tr><th>Тип</th><th>Объект</th><th>Оценка</th><th>Обоснование</th><th>Действие</th></tr></thead><tbody id="recBody"></tbody></table>
+    <table><thead><tr><th>Тип</th><th>Объект</th><th>Приоритет</th><th>Обоснование</th><th>Действие</th></tr></thead><tbody id="recBody"></tbody></table>
   </div>
 
-  <div class="card note"><strong>Метрики:</strong> степень, взвешенная степень, центральность по посредничеству (betweenness), близость (closeness), PageRank и сообщества Louvain рассчитаны в networkx. Размер узла пропорционален степени, цвет — сообществу; ребра показывают силу связи. Сеть логистики дополнительно окрашивает ребра по доле негативных отзывов.</div>
+  <div class="card note"><strong>Метрики:</strong> степень, взвешенная степень, центральность по посредничеству (betweenness), близость (closeness), PageRank и сообщества Louvain посчитаны в networkx. Размер узла — частота совместных покупок (сумма поддержек ребер), толщина ребра — частота пары. Механика графа описана в <code>report/module_g_report.md</code>.</div>
 </div>
 <div class="tooltip" id="tooltip"></div>
 
@@ -99,30 +103,35 @@ const $ = id => document.getElementById(id);
 const CONF = {
   cross: {
     title: 'Граф совместных покупок: категории',
-    sub: 'Узел — категория товара; ребро — обе категории куплены в одном заказе или одним клиентом. Размер — степень, цвет — сообщество.',
-    method: mt => `Проекция двудольного графа «клиент — категория»: ${fmt(mt[2])} связей между ${fmt(mt[1])} категориями. Центральность по посредничеству показывает «мосты» между группами товаров.`,
+    sub: 'Узлы сгруппированы по сообществам Louvain; внутри сообщества — по частоте. Выберите категорию в списке, чтобы увидеть её ближайшее окружение.',
+    method: mt => `Ребро — категории, купленные в одном заказе или одним клиентом. Фильтр задаёт минимальную частоту пары в процентах от самой частой пары сети (всего ${fmt(mt[2])} связей).`,
+    pctLabel: 'Мин. частота пары', defaultPct: 8,
     recTitle: 'Кросс-селл на уровне категорий',
     recSub: 'Приоритет = поддержка × ln(1 + lift); пары с поддержкой от 20 случаев.'
   },
   product: {
     title: 'Граф совместных покупок: товары',
-    sub: 'Узел — товар из 1000 самых популярных; ребро — оба товара куплены одним клиентом. Размер — степень, цвет — сообщество.',
-    method: mt => `Проекция графа «клиент — товар»: ${fmt(mt[2])} связей между ${fmt(mt[1])} товарами. Ребро существует при поддержке от 3 клиентов.`,
+    sub: '1000 самых популярных товаров, сгруппированных по сообществам. Выберите товар в списке, чтобы построить его локальную сеть.',
+    method: mt => `Ребро — два товара, купленные одним клиентом (поддержка от 3). Фильтр — минимальная частота пары в процентах от самой частой пары (всего ${fmt(mt[2])} связей).`,
+    pctLabel: 'Мин. частота пары', defaultPct: 0,
     recTitle: 'Кросс-селл: конкретные пары товаров',
     recSub: 'Приоритет = поддержка × ln(1 + lift); пары с поддержкой от 10 клиентов.'
   },
   log: {
     title: 'Граф логистических рисков: штат → категория',
-    sub: 'Узел слева — штат, справа — категория товара. Толщина ребра — число отзывов, красный цвет — высокий негатив.',
-    method: mt => `Связываем ${fmt(mt[1])} узлов по отзывам из модуля В. Ребро существует, если пара штат-категория имеет не менее 20 отзывов; вес ребра — число отзывов.`,
+    sub: 'Штаты слева, категории справа. Выберите штат или категорию, чтобы увидеть только связанные с ним пары.',
+    method: mt => `Ребро — пара «штат — категория» с не менее 20 отзывами. Фильтр задаёт минимальную долю негативных отзывов в паре (всего ${fmt(mt[2])} связей).`,
+    pctLabel: 'Мин. негатив пары', defaultPct: 45,
     recTitle: 'Логистика: точки риска',
     recSub: 'Пары штат/категория с негативом от 45% при не менее 50 отзывах.'
   }
 };
-let layer = 'cross', view = {x:-180,y:-180,w:360,h:360};
+let layer = 'cross', view = {x:-150,y:-150,w:300,h:300}, fitNext = true;
 
 function el(tag, attrs, text){const n=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs||{}))n.setAttribute(k,v);if(text!==undefined)n.textContent=text;return n;}
 function fmt(v){return new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(v);}
+function nodeRadius(n){return Math.min(13, 2.6 + Math.sqrt(n.weight)*0.32);}
+function shortLabel(s){return s.length>18 ? s.slice(0,17)+'…' : s;}
 
 function setLayer(name){
   layer = name;
@@ -131,16 +140,21 @@ function setLayer(name){
   $('graphTitle').textContent = c.title;
   $('graphSub').textContent = c.sub;
   $('method').textContent = c.method(mt);
+  $('pctLabel').textContent = c.pctLabel;
+  $('minPct').value = c.defaultPct;
+  $('pctVal').textContent = c.defaultPct + '%';
   const stats = [
     ['Узлы',fmt(mt[1])],['Ребра',fmt(mt[2])],['Компоненты',fmt(mt[3])],
     ['Модулярность',Number(mt[5]).toFixed(3)],['Ср. степень',Number(mt[6]).toFixed(2)],
     ['Сообщества',d.communities]
   ];
   $('stats').innerHTML = stats.map(([l,v])=>`<div class="stat"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
-  $('community').innerHTML = '<option value="all">Все</option>' +
-    [...new Set(d.nodes.map(n=>n.community))].sort((a,b)=>a-b).map(c=>`<option value="${c}">${c+1}</option>`).join('');
+  const options = d.nodes.slice().sort((a,b)=>a.label.localeCompare(b.label,'ru'))
+    .map(n=>`<option value="${n.id}">${shortLabel(n.label)}</option>`).join('');
+  $('nodeSelect').innerHTML = `<option value="">Весь граф</option>${options}`;
   $('recTitle').textContent = c.recTitle;
   $('recSub').textContent = c.recSub;
+  fitNext = true;
   renderLegend(); renderRecs(); render();
 }
 
@@ -148,15 +162,13 @@ function renderLegend(){
   const d = DATA[layer];
   const comms = [...new Set(d.nodes.map(n=>n.community))].sort((a,b)=>a-b);
   let html = comms.slice(0,8).map(c=>`<div class="legend-row"><i class="dot" style="background:${COLORS[c%COLORS.length]}"></i>Сообщество ${c+1}</div>`).join('');
-  if(layer==='log'){
-    html += '<div class="legend-row"><i class="dot" style="background:#0f9d58"></i>Штат (state)</div>';
-    html += '<div class="legend-row"><i class="dot" style="background:#7c3aed"></i>Категория товара</div>';
-    html += '<div class="legend-row"><i class="line" style="background:#d93025"></i>Негатив ≥ 45%</div>';
-    html += '<div class="legend-row"><i class="line" style="background:#94a3b8"></i>Негатив &lt; 45%</div>';
-  } else {
-    html += '<div class="legend-row"><i class="line" style="background:#93a4c4"></i>Чем толще ребро, тем больше совместных покупок</div>';
-    html += '<div class="legend-row"><i class="dot" style="background:#fff;border:1px solid #8997b3"></i>Размер узла = степень</div>';
-  }
+  html += '<div class="legend-row"><i class="dot" style="background:#fff;border:2px solid #0f9d58;width:14px;height:14px"></i>Штат (только сеть рисков)</div>';
+  html += '<div class="legend-row"><i class="dot" style="background:#fff;border:2px solid #7c3aed;width:14px;height:14px"></i>Категория (только сеть рисков)</div>';
+  const sizeText = layer === 'log' ? 'сумма отзывов' : 'частота совместных покупок';
+  const edgeText = layer === 'log' ? 'выше доля негатива' : 'чаще покупают вместе';
+  html += `<div class="legend-row"><span style="display:inline-block;width:22px;text-align:center"><i class="dot" style="background:#94a3b8;width:5px;height:5px"></i> <i class="dot" style="background:#94a3b8;width:14px;height:14px"></i></span>Размер узла — ${sizeText}</div>`;
+  html += `<div class="legend-row"><i class="line" style="background:#93a4c4"></i>Чем толще ребро, тем ${edgeText}</div>`;
+  if(layer==='log') html += '<div class="legend-row"><i class="line" style="background:#d93025"></i>Негатив ≥ 45%</div>';
   $('legend').innerHTML = html;
 }
 
@@ -168,48 +180,83 @@ function renderRecs(){
 function render(){
   const d = DATA[layer], svg = $('graph');
   svg.innerHTML = '';
-  $('graph').setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);
-  const minDeg = +$('minDeg').value, minW = +$('minW').value;
-  const comm = $('community').value, query = $('search').value.trim().toLowerCase();
-  const visible = new Map();
-  d.nodes.forEach(n=>{
-    if(n.degree>=minDeg && (comm==='all'||n.community===+comm) && (!query||n.label.toLowerCase().includes(query))) visible.set(n.id,n);
-  });
-  const wmax = Math.max(1,...d.edges.map(x=>x.w));
+  $('pctVal').textContent = $('minPct').value + '%';
+  const minPct = +$('minPct').value;
+  const byId = new Map(d.nodes.map(n=>[n.id,n]));
+  const activeEdges = d.edges.filter(e=>e.pct>=minPct);
+  const selected = $('nodeSelect').value;
+  const pos = new Map();
+
+  if(selected){
+    const center = byId.get(selected);
+    const links = activeEdges.filter(e=>e.s===selected||e.t===selected);
+    const neighbors = links.map(e=>({id:e.s===selected?e.t:e.s, pct:e.pct}))
+      .sort((a,b)=>b.pct-a.pct);
+    pos.set(selected,{x:0,y:0});
+    neighbors.forEach((nb,i)=>{
+      const ring = Math.floor(i/10), inRing = i%10, count = Math.min(10, neighbors.length-ring*10);
+      const radius = 48 + ring*34;
+      const ang = 2*Math.PI*inRing/count + ring*0.25 - Math.PI/2;
+      pos.set(nb.id,{x:radius*Math.cos(ang),y:radius*Math.sin(ang)});
+    });
+  } else {
+    d.nodes.forEach(n=>pos.set(n.id,{x:n.x,y:n.y}));
+  }
+
+  if(fitNext){
+    if(selected && pos.size){
+      const xs = [...pos.values()].map(p=>p.x), ys = [...pos.values()].map(p=>p.y);
+      const pad = 26;
+      const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
+      view = {x:x0, y:y0, w:Math.max(...xs)-x0+pad, h:Math.max(...ys)-y0+pad};
+    } else {
+      view = {x:-150,y:-150,w:300,h:300};
+    }
+    fitNext = false;
+  }
+  svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);
+
+  const visible = new Set(selected ? pos.keys() : []);
+  if(!selected){
+    activeEdges.forEach(e=>{visible.add(e.s);visible.add(e.t);});
+  }
+  const maxPct = Math.max(1,...activeEdges.map(e=>e.pct));
   const g = el('g');
-  d.edges.forEach(e=>{
-    const a = visible.get(e.s), b = visible.get(e.t);
-    if(!a||!b||e.w<minW) return;
-    const width = 0.5 + 3.5*Math.sqrt(e.w/wmax);
-    const color = layer==='log' ? (e.risk>=0.45?'#d93025':'#b9c5d9') : '#9aaac6';
-    g.appendChild(el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:color,'stroke-width':width,opacity:layer==='log'?0.75:0.55}));
+  activeEdges.forEach(e=>{
+    if(selected && e.s!==selected && e.t!==selected) return;
+    if(!visible.has(e.s)||!visible.has(e.t)) return;
+    const a = pos.get(e.s), b = pos.get(e.t);
+    const width = 0.6 + 3.6*Math.sqrt(e.pct/maxPct);
+    const color = layer==='log' ? (e.pct>=45?'#d93025':'#b9c5d9') : '#9aaac6';
+    const opacity = selected && e.s!==selected && e.t!==selected ? 0.35 : (layer==='log'?0.78:0.6);
+    g.appendChild(el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:color,'stroke-width':width,opacity}));
   });
-  const top = [...visible.values()].sort((a,b)=>b.degree-a.degree).slice(0,14).map(n=>n.id);
-  visible.forEach(n=>{
-    const r = 2.6 + Math.sqrt(n.degree)*1.5;
+  const ranked = d.nodes.filter(n=>visible.has(n.id)).sort((a,b)=>b.weight-a.weight);
+  const labels = selected ? new Set(visible) : new Set(ranked.slice(0,12).map(n=>n.id));
+  ranked.forEach(n=>{
+    const p = pos.get(n.id), r = nodeRadius(n);
     const fill = COLORS[n.community%COLORS.length];
     const stroke = layer==='log' ? (n.type==='state'?'#0f9d58':'#7c3aed') : '#fff';
-    const node = el('circle',{cx:n.x,cy:n.y,r,fill,stroke,'stroke-width':layer==='log'?2.5:1,opacity:.93});
-    node.appendChild(el('title',{},`${n.label} | степень ${n.degree} | betweenness ${n.between} | PageRank ${n.page}${layer==='log'?` | негатив ${(n.risk*100).toFixed(1)}%`:''}`));
+    const node = el('circle',{cx:p.x,cy:p.y,r,fill,stroke,'stroke-width':selected===n.id?4:(layer==='log'?2.5:1),opacity:.95});
+    node.appendChild(el('title',{},`${n.label} | частота ${fmt(n.weight)} | степень ${n.degree} | betweenness ${n.between}`));
     node.addEventListener('mousemove',ev=>{
       const t=$('tooltip');
-      t.innerHTML=`<b>${n.label}</b><br>Степень: ${n.degree}<br>Посредничество: ${n.between}<br>PageRank: ${n.page}${layer==='log'?`<br>Негатив: ${(n.risk*100).toFixed(1)}%`:''}`;
+      const extra = layer==='log' ? `<br>Негатив: ${(n.risk*100).toFixed(1)}%` : `<br>PageRank: ${n.page}`;
+      t.innerHTML=`<b>${n.label}</b><br>Частота: ${fmt(n.weight)}<br>Степень: ${n.degree}<br>Посредничество: ${n.between}${extra}`;
       t.style.display='block'; t.style.left=(ev.clientX+14)+'px'; t.style.top=(ev.clientY+14)+'px';
     });
     node.addEventListener('mouseleave',()=>$('tooltip').style.display='none');
     g.appendChild(node);
-    if(top.includes(n.id)) g.appendChild(el('text',{x:n.x+6,y:n.y-5,fill:'#28324a','font-size':8.5},n.label.length>18?n.label.slice(0,17)+'…':n.label));
+    if(labels.has(n.id)) g.appendChild(el('text',{x:p.x+r+3,y:p.y+3,fill:'#28324a','font-size':8.5,'font-weight':selected===n.id?'700':'400'},shortLabel(n.label)));
   });
   svg.appendChild(g);
-  $('degVal').textContent = $('minDeg').value;
-  $('wtVal').textContent = $('minW').value;
 }
 
 ['cross','product','log'].forEach(k=>$('tab'+k[0].toUpperCase()+k.slice(1)).addEventListener('click',()=>setLayer(k)));
-['minDeg','minW','community','search'].forEach(id=>$(id).addEventListener('input',render));
-$('zoomIn').addEventListener('click',()=>{view.w*=0.8;view.h*=0.8;view.x+=view.w*0.1;view.y+=view.h*0.1;render();});
-$('zoomOut').addEventListener('click',()=>{view.x-=view.w*0.125;view.y-=view.h*0.125;view.w*=1.25;view.h*=1.25;render();});
-$('zoomReset').addEventListener('click',()=>{view={x:-180,y:-180,w:360,h:360};render();});
+['minPct','nodeSelect'].forEach(id=>$(id).addEventListener('input',()=>{fitNext=true;render();}));
+$('zoomIn').addEventListener('click',()=>{fitNext=false;view.w*=0.8;view.h*=0.8;view.x+=view.w*0.1;view.y+=view.h*0.1;render();});
+$('zoomOut').addEventListener('click',()=>{fitNext=false;view.x-=view.w*0.125;view.y-=view.h*0.125;view.w*=1.25;view.h*=1.25;render();});
+$('zoomReset').addEventListener('click',()=>{fitNext=true;render();});
 setLayer('cross');
 </script>
 </body>
